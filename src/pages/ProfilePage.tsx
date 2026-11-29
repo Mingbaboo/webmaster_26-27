@@ -1,5 +1,5 @@
 import React from "react";
-import { Award, BarChart3, Lock, RotateCcw, Unlock, Zap } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { BADGE_CATALOG, TOOL_DIRECTORY } from "../data/curriculum";
 import { useProgress } from "../context/ProgressContext";
 
@@ -8,42 +8,51 @@ const ProgressRing: React.FC<{ value: number; max: number; label: string }> = ({
   max,
   label
 }) => {
-  const radius = 44;
+  const radius = 42;
   const circumference = 2 * Math.PI * radius;
   const ratio = Math.min(1, max > 0 ? value / max : 0);
   const offset = circumference * (1 - ratio);
 
   return (
     <div style={{ textAlign: "center" }}>
-      <svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label={`${label}: ${value} of ${max}`}>
-        <circle cx="56" cy="56" r={radius} fill="none" stroke="#e2e8f0" strokeWidth="10" />
+      <svg width="108" height="108" viewBox="0 0 108 108" role="img" aria-label={`${label}: ${value} of ${max}`}>
+        <circle cx="54" cy="54" r={radius} fill="none" stroke="#D4CEC0" strokeWidth="7" />
         <circle
-          cx="56"
-          cy="56"
+          cx="54"
+          cy="54"
           r={radius}
           fill="none"
-          stroke="#1d4ed8"
-          strokeWidth="10"
+          stroke="#1B4332"
+          strokeWidth="7"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          strokeLinecap="round"
-          transform="rotate(-90 56 56)"
+          transform="rotate(-90 54 54)"
         />
         <text
-          x="56"
-          y="54"
+          x="54"
+          y="53"
           textAnchor="middle"
-          fontSize="18"
-          fontWeight="800"
-          fill="#0f172a"
+          fontFamily="Newsreader, Georgia, serif"
+          fontSize="20"
+          fontWeight="600"
+          fill="#161614"
         >
           {value}/{max}
         </text>
-        <text x="56" y="72" textAnchor="middle" fontSize="11" fill="#475569">
+        <text
+          x="54"
+          y="70"
+          textAnchor="middle"
+          fontFamily="IBM Plex Mono, monospace"
+          fontSize="10"
+          fill="#5A574F"
+        >
           {Math.round(ratio * 100)}%
         </text>
       </svg>
-      <div style={{ fontWeight: 700, fontSize: "0.9rem", marginTop: "0.35rem" }}>{label}</div>
+      <div className="mono-label" style={{ marginTop: "0.35rem" }}>
+        {label}
+      </div>
     </div>
   );
 };
@@ -56,14 +65,14 @@ export const ProfilePage: React.FC = () => {
   return (
     <>
       <header className="page-header">
-        <span className="eyebrow">Student Dashboard &bull; Local Persistence</span>
-        <h1>My Progress, XP &amp; Achievements</h1>
+        <span className="mono-label mono-label-accent">Student Transcript // Local Browser Record</span>
+        <h1>Progress Dossier &amp; Earned Credentials</h1>
         <p className="page-lead">
-          All completion metrics, unlocked badges, and bookmarked study tools stay privately in your browser&apos;s local storage.
+          Track module mastery, interactive lab milestones, and bookmarked study tools stored strictly inside local browser storage.
         </p>
       </header>
 
-      <section className="lab-panel" style={{ marginTop: 0 }} aria-label="Progress Overview">
+      <section className="lab-panel" style={{ marginTop: 0 }} aria-label="Progress Summary">
         <div
           style={{
             display: "grid",
@@ -72,79 +81,78 @@ export const ProfilePage: React.FC = () => {
             alignItems: "center"
           }}
         >
-          <ProgressRing value={state.completedModules.length} max={3} label="Modules Mastered" />
-          <ProgressRing value={state.badges.length} max={badges.length} label="Badges Earned" />
-          <ProgressRing value={state.completedLabs.length} max={3} label="Labs Explored" />
+          <ProgressRing value={state.completedModules.length} max={3} label="Modules" />
+          <ProgressRing value={state.badges.length} max={badges.length} label="Credentials" />
+          <ProgressRing value={state.completedLabs.length} max={3} label="Labs Completed" />
 
           <div>
-            <span className="card-tag">Current Rank</span>
-            <h2 style={{ margin: "0 0 0.4rem", fontSize: "1.8rem" }}>Level {level}</h2>
-            <p style={{ margin: "0 0 0.6rem", color: "var(--text-secondary)" }}>
-              <strong>{state.xp} Total XP</strong> ({100 - levelProgressPct} XP to Level {level + 1})
+            <span className="mono-label">Current Standing</span>
+            <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "2.1rem", margin: "0.2rem 0 0.35rem" }}>
+              Level {level}
+            </h2>
+            <p style={{ margin: "0 0 0.65rem", fontSize: "0.92rem", color: "var(--text-body)" }}>
+              <strong>{state.xp} XP</strong> &mdash; {100 - levelProgressPct} XP until Level {level + 1}
             </p>
-            <div className="progress-track" style={{ maxWidth: "100%" }}>
+            <div className="progress-track" style={{ width: "100%", height: "7px" }}>
               <div className="progress-fill" style={{ width: `${levelProgressPct}%` }} />
             </div>
             <div className="action-row" style={{ marginTop: "1rem" }}>
-              <button type="button" className="btn btn-teal btn-sm" onClick={loadJudgeDemo}>
-                <Zap size={14} aria-hidden="true" /> Load Demo Progress
+              <button type="button" className="btn btn-forest btn-sm" onClick={loadJudgeDemo}>
+                Load Sample Record
               </button>
               <button type="button" className="btn btn-danger-outline btn-sm" onClick={resetProgress}>
-                <RotateCcw size={14} aria-hidden="true" /> Reset All Data
+                <RotateCcw size={13} aria-hidden="true" /> Reset
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      <h2 className="section-title">
-        <Award size={22} aria-hidden="true" /> Achievement Badges
-      </h2>
-      <section className="grid-3" aria-label="Achievement Badges">
+      <div className="section-bar">
+        <h2>Credentials &amp; Badges</h2>
+        <span className="mono-label">
+          {state.badges.length} of {badges.length} Unlocked
+        </span>
+      </div>
+
+      <section className="grid-3" aria-label="Badges">
         {badges.map((badge) => {
           const unlocked = state.badges.includes(badge.id);
           return (
-            <article
-              key={badge.id}
-              className="card"
-              style={{ opacity: unlocked ? 1 : 0.72 }}
-            >
+            <article key={badge.id} className="flat-card" style={{ opacity: unlocked ? 1 : 0.65 }}>
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                  <span className={`pill ${unlocked ? "pill-green" : ""}`}>
-                    {unlocked ? <Unlock size={13} aria-hidden="true" /> : <Lock size={13} aria-hidden="true" />}
-                    {unlocked ? "Unlocked" : "Locked"}
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span className={`tag ${unlocked ? "tag-green" : ""}`}>
+                    {unlocked ? "Earned" : "Locked"}
                   </span>
-                  <span className="card-tag" style={{ margin: 0 }}>
-                    +{badge.xpBonus} XP
-                  </span>
+                  <span className="mono-label">+{badge.xpBonus} XP</span>
                 </div>
                 <h3>{badge.title}</h3>
                 <p>{badge.description}</p>
               </div>
-              <div className="source-meta">{badge.category}</div>
+              <div className="source-footnote">{badge.category}</div>
             </article>
           );
         })}
       </section>
 
-      <h2 className="section-title">
-        <BarChart3 size={22} aria-hidden="true" /> Saved Study Tools ({savedTools.length})
-      </h2>
+      <div className="section-bar">
+        <h2>Saved Study Stack</h2>
+        <span className="mono-label">{savedTools.length} Bookmarked</span>
+      </div>
+
       {savedTools.length === 0 ? (
-        <div className="card">
+        <div className="flat-card">
           <p style={{ margin: 0 }}>
-            No tools bookmarked yet. Visit <a href="./tools.html">Module 2: Practical Tools</a> to save resources to your personal stack.
+            No tools saved yet. Bookmark resources inside <a href="./tools.html">Module 02: Tools &amp; Prompts</a> to assemble your study stack.
           </p>
         </div>
       ) : (
         <div className="grid-3">
           {savedTools.map((tool) => (
-            <article key={tool.id} className="card">
+            <article key={tool.id} className="flat-card">
               <div>
-                <span className="pill pill-blue" style={{ marginBottom: "0.5rem" }}>
-                  {tool.category}
-                </span>
+                <span className="tag">{tool.category}</span>
                 <h3>{tool.name}</h3>
                 <p style={{ marginBottom: 0 }}>{tool.bestFor}</p>
               </div>

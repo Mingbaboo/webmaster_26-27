@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { CheckCircle2, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { useProgress } from "../context/ProgressContext";
 import type { BadgeId, ModuleId, QuizQuestion } from "../types/schema";
 
@@ -37,7 +37,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     const unanswered = questions.filter((q) => answers[q.id] === undefined).length;
     if (unanswered > 0) {
       setSubmitted(true);
-      setStatusMessage(`Please answer all ${questions.length} questions (${unanswered} remaining).`);
+      setStatusMessage(`Answer all ${questions.length} items before grading (${unanswered} remaining).`);
       return;
     }
 
@@ -52,12 +52,12 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
       const firstTime = completeModule(moduleId, badgeId, 100);
       setStatusMessage(
         firstTime
-          ? `Score: ${correctCount}/${questions.length}. Module mastered! +100 XP and badge unlocked.`
-          : `Score: ${correctCount}/${questions.length}. Mastery confirmed (module XP already awarded).`
+          ? `Result: ${correctCount}/${questions.length}. Module mastered (+100 XP & badge unlocked).`
+          : `Result: ${correctCount}/${questions.length}. Mastery confirmed (XP previously claimed).`
       );
     } else {
       setStatusMessage(
-        `Score: ${correctCount}/${questions.length}. Score at least ${passing}/${questions.length} to unlock the badge and +100 XP.`
+        `Result: ${correctCount}/${questions.length}. Reach at least ${passing}/${questions.length} to unlock this module badge.`
       );
     }
   };
@@ -72,16 +72,10 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     <section className="quiz-wrapper" aria-labelledby={`quiz-heading-${moduleId}`}>
       <div className="lab-header">
         <div>
-          <span className="card-tag">Mastery Check &bull; 5 Questions</span>
-          <h2 id={`quiz-heading-${moduleId}`} style={{ margin: 0 }}>
-            {title}
-          </h2>
+          <span className="mono-label">Assessment // 5 Questions (80% to Pass)</span>
+          <h2 id={`quiz-heading-${moduleId}`}>{title}</h2>
         </div>
-        {alreadyMastered && (
-          <span className="pill pill-green">
-            <CheckCircle2 size={14} aria-hidden="true" /> Mastered (+100 XP)
-          </span>
-        )}
+        {alreadyMastered && <span className="tag tag-green">Mastered (+100 XP)</span>}
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
@@ -109,7 +103,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               {submitted && (
                 <div className={`quiz-feedback ${chosen !== undefined && isCorrect ? "ok" : "bad"}`}>
                   {chosen === undefined
-                    ? "Select an option to score this question."
+                    ? "Select an option to grade this item."
                     : isCorrect
                     ? `Correct — ${q.explanation}`
                     : `Review — ${q.explanation}`}
@@ -121,13 +115,13 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
         <div className="action-row">
           <button type="submit" className="btn btn-primary">
-            Check Answers &amp; Claim XP
+            Grade Assessment
           </button>
           <button type="button" className="btn btn-secondary" onClick={handleReset}>
-            <RotateCcw size={15} aria-hidden="true" /> Clear Selections
+            <RotateCcw size={14} aria-hidden="true" /> Clear
           </button>
           {nextHref && nextLabel && (
-            <a href={nextHref} className="btn btn-teal">
+            <a href={nextHref} className="btn btn-forest">
               {nextLabel}
             </a>
           )}
@@ -137,7 +131,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           <div
             role="status"
             aria-live="polite"
-            className={`banner ${statusMessage.includes("mastered") || statusMessage.includes("confirmed") ? "banner-success" : "banner-info"}`}
+            className={`banner ${statusMessage.includes("mastered") || statusMessage.includes("confirmed") ? "banner-success" : ""}`}
             style={{ marginTop: "1.1rem", marginBottom: 0 }}
           >
             {statusMessage}

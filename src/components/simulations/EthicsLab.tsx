@@ -1,24 +1,24 @@
 import React, { useState } from "react";
-import { Check, Copy, ShieldCheck } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { ETHICS_SCENARIOS } from "../../data/curriculum";
 import { useProgress } from "../../context/ProgressContext";
 import type { PolicyZone } from "../../types/schema";
 
-const ZONE_META: Record<PolicyZone, { label: string; pillClass: string; desc: string }> = {
+const ZONE_META: Record<PolicyZone, { label: string; tagClass: string; desc: string }> = {
   green: {
-    label: "Green — Safe Learning Support",
-    pillClass: "pill-green",
-    desc: "Active recall, concept clarification, and ungraded feedback where you keep authorship."
+    label: "Green — Safe Support",
+    tagClass: "tag-green",
+    desc: "Active recall, concept clarification, and ungraded feedback where authorship remains yours."
   },
   yellow: {
-    label: "Yellow — Teacher Permission & Disclosure",
-    pillClass: "pill-amber",
-    desc: "Permitted only when allowed on the syllabus (e.g., brainstorming, debugging) with clear attribution."
+    label: "Yellow — Conditional",
+    tagClass: "tag-amber",
+    desc: "Allowed only when explicitly permitted by the syllabus (e.g., debugging or brainstorming) with disclosure."
   },
   red: {
-    label: "Red — Integrity Violation",
-    pillClass: "pill-red",
-    desc: "Substituting AI output for graded thinking, bypassing explicit rules, or leaking private data."
+    label: "Red — Prohibited",
+    tagClass: "tag-red",
+    desc: "Substituting AI output for graded synthesis, bypassing explicit bans, or exposing private student data."
   }
 };
 
@@ -29,7 +29,6 @@ export const EthicsLab: React.FC = () => {
   const [pickedZone, setPickedZone] = useState<PolicyZone | null>(null);
   const [xpNotice, setXpNotice] = useState<string>("");
 
-  // MLA Citation Generator state
   const [promptDesc, setPromptDesc] = useState<string>(
     "Explain the difference between overfitting and underfitting with two high school examples"
   );
@@ -47,7 +46,7 @@ export const EthicsLab: React.FC = () => {
     if (zone === scenario.correctZone) {
       const first = completeLab("ethics-lab", "citation-pro", 35);
       if (first) {
-        setXpNotice("Lab Achievement unlocked: Integrity & Citation Pro (+35 XP)!");
+        setXpNotice("Lab Badge Unlocked: Integrity & Citation Pro (+35 XP).");
       }
     }
   };
@@ -64,7 +63,7 @@ export const EthicsLab: React.FC = () => {
     }
     const first = completeLab("ethics-lab", "citation-pro", 35);
     if (first) {
-      setXpNotice("Lab Achievement unlocked: Integrity & Citation Pro (+35 XP)!");
+      setXpNotice("Lab Badge Unlocked: Integrity & Citation Pro (+35 XP).");
     }
   };
 
@@ -72,10 +71,8 @@ export const EthicsLab: React.FC = () => {
     <section className="lab-panel" aria-labelledby="lab3-title">
       <div className="lab-header">
         <div>
-          <span className="card-tag">Interactive Ethics Studio</span>
-          <h2 id="lab3-title" style={{ margin: 0 }}>
-            Classroom Policy Simulator &amp; MLA Citation Builder
-          </h2>
+          <span className="mono-label">Interactive Instrument 03 // Policy &amp; Attribution</span>
+          <h2 id="lab3-title">Classroom Dilemma Simulator &amp; MLA Citation Builder</h2>
         </div>
         <div className="tab-row">
           <button
@@ -84,7 +81,7 @@ export const EthicsLab: React.FC = () => {
             aria-pressed={activeTab === "scenarios"}
             onClick={() => setActiveTab("scenarios")}
           >
-            <ShieldCheck size={14} aria-hidden="true" /> 4-Case Dilemma Game
+            4-Case Simulator
           </button>
           <button
             type="button"
@@ -92,7 +89,7 @@ export const EthicsLab: React.FC = () => {
             aria-pressed={activeTab === "citation"}
             onClick={() => setActiveTab("citation")}
           >
-            MLA 9th Ed. Citation Generator
+            MLA 9th Ed. Builder
           </button>
         </div>
       </div>
@@ -105,18 +102,18 @@ export const EthicsLab: React.FC = () => {
 
       {activeTab === "scenarios" ? (
         <div>
-          <div className="grid-3" style={{ marginBottom: "1.25rem" }}>
+          <div className="grid-3" style={{ marginBottom: "1.4rem" }}>
             {(["green", "yellow", "red"] as PolicyZone[]).map((z) => (
-              <div key={z} className="card" style={{ padding: "1rem" }}>
-                <span className={`pill ${ZONE_META[z].pillClass}`} style={{ alignSelf: "flex-start" }}>
+              <div key={z} className="flat-card" style={{ padding: "1rem" }}>
+                <span className={`tag ${ZONE_META[z].tagClass}`} style={{ alignSelf: "flex-start" }}>
                   {ZONE_META[z].label}
                 </span>
-                <p style={{ margin: "0.55rem 0 0", fontSize: "0.86rem" }}>{ZONE_META[z].desc}</p>
+                <p style={{ margin: "0.6rem 0 0", fontSize: "0.86rem" }}>{ZONE_META[z].desc}</p>
               </div>
             ))}
           </div>
 
-          <div className="tab-row" style={{ marginBottom: "1rem" }}>
+          <div className="tab-row" style={{ display: "inline-flex", marginBottom: "1rem" }}>
             {ETHICS_SCENARIOS.map((sc, idx) => (
               <button
                 key={sc.id}
@@ -128,25 +125,25 @@ export const EthicsLab: React.FC = () => {
                   setPickedZone(null);
                 }}
               >
-                Case {idx + 1}: {sc.subject}
+                Case 0{idx + 1}: {sc.subject}
               </button>
             ))}
           </div>
 
-          <div className="card" style={{ background: "var(--bg-elevated)" }}>
-            <span className="card-tag">{scenario.subject} Scenario</span>
+          <div className="flat-card" style={{ background: "var(--bg-paper)" }}>
+            <span className="mono-label">{scenario.subject} Policy Case</span>
             <h3>{scenario.title}</h3>
-            <p style={{ color: "var(--text-primary)", fontSize: "1rem" }}>{scenario.situation}</p>
+            <p style={{ color: "var(--text-ink)", fontSize: "0.98rem" }}>{scenario.situation}</p>
 
             <div className="action-row">
               {(["green", "yellow", "red"] as PolicyZone[]).map((zone) => (
                 <button
                   key={zone}
                   type="button"
-                  className="btn btn-secondary"
+                  className="btn btn-secondary btn-sm"
                   onClick={() => handleZonePick(zone)}
                 >
-                  Classify as {zone.toUpperCase()}
+                  Classify: {zone.toUpperCase()}
                 </button>
               ))}
             </div>
@@ -160,12 +157,12 @@ export const EthicsLab: React.FC = () => {
               >
                 <strong>
                   {pickedZone === scenario.correctZone
-                    ? `Spot on (${scenario.correctZone.toUpperCase()}): `
-                    : `Better classified as ${scenario.correctZone.toUpperCase()}: `}
+                    ? `Correct (${scenario.correctZone.toUpperCase()}): `
+                    : `Recommended Zone — ${scenario.correctZone.toUpperCase()}: `}
                 </strong>
                 {scenario.rationale}
-                <div style={{ marginTop: "0.45rem" }}>
-                  <strong>Best Practice:</strong> {scenario.safeAlternative}
+                <div style={{ marginTop: "0.4rem" }}>
+                  <strong>Alternative Action:</strong> {scenario.safeAlternative}
                 </div>
               </div>
             )}
@@ -173,14 +170,14 @@ export const EthicsLab: React.FC = () => {
         </div>
       ) : (
         <div>
-          <p style={{ marginTop: 0, color: "var(--text-secondary)" }}>
-            Follows MLA Style Center generative AI formatting (updated 2025): prompt description in quotes, tool name, version, publisher, date, and URL.
+          <p style={{ marginTop: 0, color: "var(--text-body)", fontSize: "0.94rem" }}>
+            Constructs an MLA Works Cited entry following the updated MLA Style Center generative AI template: prompt summary in quotes, tool name, version, publisher, date, and URL.
           </p>
 
           <div className="grid-2" style={{ marginBottom: "1rem" }}>
             <div>
               <label htmlFor="mla-prompt" className="field-label">
-                Prompt Summary
+                Prompt Description
               </label>
               <input
                 id="mla-prompt"
@@ -213,7 +210,7 @@ export const EthicsLab: React.FC = () => {
             </div>
             <div>
               <label htmlFor="mla-company" className="field-label">
-                Publisher / Organization
+                Publisher
               </label>
               <input
                 id="mla-company"
@@ -224,7 +221,7 @@ export const EthicsLab: React.FC = () => {
             </div>
             <div>
               <label htmlFor="mla-date" className="field-label">
-                Date Generated (MLA format)
+                Date Generated
               </label>
               <input
                 id="mla-date"
@@ -246,13 +243,13 @@ export const EthicsLab: React.FC = () => {
             </div>
           </div>
 
-          <div className="code-output" style={{ marginBottom: "0.9rem" }}>
+          <div className="code-output" style={{ marginBottom: "1rem" }}>
             {mlaCitation}
           </div>
 
           <button type="button" className="btn btn-primary" onClick={handleCopyCitation}>
-            {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-            <span>{copied ? "Copied MLA Citation!" : "Copy MLA Citation"}</span>
+            {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+            <span>{copied ? "Copied to Clipboard" : "Copy MLA Citation"}</span>
           </button>
         </div>
       )}

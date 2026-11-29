@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Bookmark, Search } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { QUIZZES, TOOL_DIRECTORY, TOOLS_CARDS } from "../data/curriculum";
 import { PromptUpgraderLab } from "../components/simulations/PromptUpgraderLab";
 import { QuizEngine } from "../components/QuizEngine";
@@ -36,27 +36,29 @@ export const ToolsPage: React.FC = () => {
   return (
     <>
       <header className="page-header">
-        <span className="eyebrow">Module 02 &bull; Practical AI Tools &amp; Techniques</span>
-        <h1>Structured Prompting &amp; Vetted Study Tools</h1>
+        <span className="mono-label mono-label-accent">Module 02 // Applied Study Workflows</span>
+        <h1>Structured Prompting &amp; Vetted Student Tools</h1>
         <p className="page-lead">
-          Design high-clarity prompts using RTCF, pair generative models with deterministic verification tools, and bookmark vetted study resources.
+          Turn ambiguous queries into disciplined study prompts using RTCF, pair language models with deterministic verification tools, and bookmark vetted high school resources.
         </p>
       </header>
 
-      <section className="grid-3" aria-label="Practical Workflow Concept Cards">
-        {TOOLS_CARDS.map((card) => (
-          <article key={card.id} className="card">
+      <section className="almanac-grid" aria-label="Workflow Readings">
+        {TOOLS_CARDS.map((card, idx) => (
+          <article key={card.id} className="almanac-col">
             <div>
-              <div className="card-tag">{card.tag}</div>
+              <span className="mono-label">
+                0{idx + 1} &mdash; {card.tag}
+              </span>
               <h2>{card.title}</h2>
               <p>{card.summary}</p>
             </div>
             <div>
-              <div className="takeaway-box">
-                <strong>Key Takeaway:</strong> {card.keyTakeaway}
+              <div className="takeaway-rule">
+                <strong>Core Principle:</strong> {card.keyTakeaway}
               </div>
-              <div className="source-meta">
-                Source: {card.sourceLabel} ({card.sourceYear})
+              <div className="source-footnote">
+                Ref: {card.sourceLabel} ({card.sourceYear})
               </div>
             </div>
           </article>
@@ -68,26 +70,24 @@ export const ToolsPage: React.FC = () => {
       <section className="lab-panel" aria-labelledby="directory-heading">
         <div className="lab-header">
           <div>
-            <span className="card-tag">Curated Directory &bull; {filteredTools.length} Shown</span>
-            <h2 id="directory-heading" style={{ margin: 0 }}>
-              Vetted High School AI &amp; Study Tool Directory
-            </h2>
+            <span className="mono-label">Curated Reference Index &bull; {filteredTools.length} Entries</span>
+            <h2 id="directory-heading">Vetted High School AI &amp; Study Directory</h2>
           </div>
-          <div style={{ position: "relative", minWidth: "240px" }}>
-            <label htmlFor="tool-search" className="skip-link">
-              Search tools
+          <div style={{ minWidth: "250px" }}>
+            <label htmlFor="tool-search" className="field-label">
+              Filter by Keyword
             </label>
             <input
               id="tool-search"
               type="text"
-              placeholder="Search by subject or tool..."
+              placeholder="e.g., calculus, citations, python..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
         </div>
 
-        <div className="tab-row" style={{ marginBottom: "1.25rem" }}>
+        <div className="tab-row" style={{ marginBottom: "1.4rem", display: "inline-flex" }}>
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
@@ -102,39 +102,35 @@ export const ToolsPage: React.FC = () => {
         </div>
 
         {filteredTools.length === 0 ? (
-          <p style={{ color: "var(--text-muted)" }}>
-            <Search size={15} aria-hidden="true" /> No tools match that filter. Try clearing your search query.
-          </p>
+          <p className="mono-label">No tools matched that filter. Clear the search box to view all 15 entries.</p>
         ) : (
           <div className="grid-3">
             {filteredTools.map((tool) => {
               const saved = state.savedToolIds.includes(tool.id);
               return (
-                <article key={tool.id} className="card">
+                <article key={tool.id} className="flat-card">
                   <div>
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", marginBottom: "0.4rem" }}>
-                      <span className="pill pill-blue">{tool.category}</span>
-                      <span className="pill">{tool.costTier}</span>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
+                      <span className="tag">{tool.category}</span>
+                      <span className="mono-label">{tool.costTier}</span>
                     </div>
                     <h3>{tool.name}</h3>
                     <p>
-                      <strong>Best for:</strong> {tool.bestFor}
+                      <strong>Best use:</strong> {tool.bestFor}
                     </p>
-                    <p style={{ fontSize: "0.86rem", color: "var(--status-amber)" }}>
-                      <strong>Watch out:</strong> {tool.caution}
+                    <p style={{ fontSize: "0.85rem", color: "var(--accent-ochre)" }}>
+                      <strong>Caution:</strong> {tool.caution}
                     </p>
                   </div>
                   <div className="card-footer">
-                    <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                      Checked: {tool.lastChecked}
-                    </span>
+                    <span className="mono-label">Audited {tool.lastChecked}</span>
                     <button
                       type="button"
-                      className={`btn btn-sm ${saved ? "btn-teal" : "btn-secondary"}`}
+                      className={`btn btn-sm ${saved ? "btn-forest" : "btn-secondary"}`}
                       onClick={() => toggleSavedTool(tool.id)}
                     >
-                      <Bookmark size={14} aria-hidden="true" />
-                      {saved ? "Saved" : "Save Tool"}
+                      <Bookmark size={13} aria-hidden="true" />
+                      {saved ? "Saved" : "Save"}
                     </button>
                   </div>
                 </article>
@@ -147,10 +143,10 @@ export const ToolsPage: React.FC = () => {
       <QuizEngine
         moduleId="tools"
         badgeId="practitioner"
-        title="Module 2 Knowledge Check: Practical AI Workflows"
+        title="Module 02 Mastery Check: Practical Workflows"
         questions={QUIZZES.tools}
         nextHref="./ethics.html"
-        nextLabel="Continue to Module 3: Ethical AI"
+        nextLabel="Next: Module 03 — Ethical AI"
       />
     </>
   );

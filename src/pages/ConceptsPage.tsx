@@ -7,27 +7,29 @@ export const ConceptsPage: React.FC = () => {
   return (
     <>
       <header className="page-header">
-        <span className="eyebrow">Module 01 &bull; Foundational AI Concepts</span>
+        <span className="mono-label mono-label-accent">Module 01 // Foundations &amp; Mechanics</span>
         <h1>How Modern AI &amp; Language Models Work</h1>
         <p className="page-lead">
-          Move past hype by inspecting the building blocks of machine learning, generalization, and transformer token prediction.
+          Move past buzzwords by examining the hierarchy of machine learning, why complex models overfit noisy training sets, and how transformers compute next-token probabilities.
         </p>
       </header>
 
-      <section className="grid-3" aria-label="Core AI Concept Cards">
-        {CONCEPTS_CARDS.map((card) => (
-          <article key={card.id} className="card">
+      <section className="almanac-grid" aria-label="Foundational Readings">
+        {CONCEPTS_CARDS.map((card, idx) => (
+          <article key={card.id} className="almanac-col">
             <div>
-              <div className="card-tag">{card.tag}</div>
+              <span className="mono-label">
+                0{idx + 1} &mdash; {card.tag}
+              </span>
               <h2>{card.title}</h2>
               <p>{card.summary}</p>
             </div>
             <div>
-              <div className="takeaway-box">
-                <strong>Key Takeaway:</strong> {card.keyTakeaway}
+              <div className="takeaway-rule">
+                <strong>Core Principle:</strong> {card.keyTakeaway}
               </div>
-              <div className="source-meta">
-                Source: {card.sourceLabel} ({card.sourceYear})
+              <div className="source-footnote">
+                Ref: {card.sourceLabel} ({card.sourceYear})
               </div>
             </div>
           </article>
@@ -39,10 +41,10 @@ export const ConceptsPage: React.FC = () => {
       <QuizEngine
         moduleId="concepts"
         badgeId="foundations"
-        title="Module 1 Knowledge Check: AI Foundations"
+        title="Module 01 Mastery Check: AI Foundations"
         questions={QUIZZES.concepts}
         nextHref="./tools.html"
-        nextLabel="Continue to Module 2: Tools"
+        nextLabel="Next: Module 02 — Tools"
       />
     </>
   );

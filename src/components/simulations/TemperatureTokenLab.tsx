@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from "react";
-import { Sliders, Sparkles } from "lucide-react";
 import { TOKEN_PROMPTS } from "../../data/curriculum";
 import { useProgress } from "../../context/ProgressContext";
 
@@ -45,28 +44,28 @@ const FIT_DATA: Record<
   }
 > = {
   underfit: {
-    label: "Underfit (Degree 1 Line)",
+    label: "Underfit (Linear)",
     trainAcc: "71%",
     testAcc: "69%",
     pathD: "M 20 155 L 380 45",
     diagnosis:
-      "Model capacity is too rigid to capture the curved underlying relationship, producing high error on both training and test data."
+      "Model capacity is too rigid to track the curved trend, causing high error on both training and unseen test data."
   },
   balanced: {
-    label: "Balanced Fit (Smooth Curve)",
+    label: "Balanced Fit",
     trainAcc: "92%",
     testAcc: "90%",
     pathD: "M 20 165 Q 150 40, 260 85 T 380 30",
     diagnosis:
-      "Captures the true signal while ignoring random sensor noise—training and unseen test accuracy stay closely aligned."
+      "Captures the signal while ignoring random noise; training accuracy and unseen test accuracy stay closely matched."
   },
   overfit: {
-    label: "Overfit (Memorized Noise)",
+    label: "Overfit (Memorized)",
     trainAcc: "99%",
     testAcc: "64%",
     pathD: "M 20 165 L 65 112 L 110 148 L 155 42 L 205 110 L 255 62 L 310 120 L 350 28 L 380 55",
     diagnosis:
-      "The model bends violently through every single training point (including noise), causing severe errors on unseen test points."
+      "The curve contorts through every training point including noise, creating large prediction errors on unseen test samples."
   }
 };
 
@@ -103,7 +102,7 @@ export const TemperatureTokenLab: React.FC = () => {
   const awardLabXp = () => {
     const first = completeLab("temperature-lab", "sandbox-scientist", 35);
     if (first) {
-      setXpNotice("Lab Achievement unlocked: Token & Fit Scientist (+35 XP)!");
+      setXpNotice("Lab Badge Unlocked: Token & Fit Scientist (+35 XP).");
     }
   };
 
@@ -131,10 +130,8 @@ export const TemperatureTokenLab: React.FC = () => {
     <section className="lab-panel" aria-labelledby="lab1-title">
       <div className="lab-header">
         <div>
-          <span className="card-tag">Interactive Sandbox &bull; Live Math Engine</span>
-          <h2 id="lab1-title" style={{ margin: 0 }}>
-            Inside the Model: Softmax Temperature &amp; Generalization
-          </h2>
+          <span className="mono-label">Interactive Instrument 01 // Client-Side Math</span>
+          <h2 id="lab1-title">Softmax Temperature &amp; Generalization Lab</h2>
         </div>
         <div className="tab-row" role="group" aria-label="Simulation Mode">
           <button
@@ -143,7 +140,7 @@ export const TemperatureTokenLab: React.FC = () => {
             aria-pressed={activeTab === "temperature"}
             onClick={() => setActiveTab("temperature")}
           >
-            <Sliders size={14} aria-hidden="true" /> Softmax Token Explorer
+            Softmax Sampling
           </button>
           <button
             type="button"
@@ -151,7 +148,7 @@ export const TemperatureTokenLab: React.FC = () => {
             aria-pressed={activeTab === "overfitting"}
             onClick={() => setActiveTab("overfitting")}
           >
-            Overfitting Curve Visualizer
+            Overfitting Curve
           </button>
         </div>
       </div>
@@ -167,7 +164,7 @@ export const TemperatureTokenLab: React.FC = () => {
           <div className="grid-2" style={{ marginBottom: "1.25rem" }}>
             <div>
               <label htmlFor="prompt-preset" className="field-label">
-                1. Choose Input Context
+                1. Context Sequence
               </label>
               <select
                 id="prompt-preset"
@@ -187,8 +184,7 @@ export const TemperatureTokenLab: React.FC = () => {
 
             <div>
               <label htmlFor="temp-slider" className="field-label">
-                2. Temperature (T = {temperature.toFixed(2)}) &bull; Entropy:{" "}
-                {entropy.toFixed(2)} bits
+                2. Temperature T = {temperature.toFixed(2)} // Entropy: {entropy.toFixed(2)} bits
               </label>
               <input
                 id="temp-slider"
@@ -200,16 +196,12 @@ export const TemperatureTokenLab: React.FC = () => {
                 onChange={(e) => setTemperature(parseFloat(e.target.value))}
               />
               <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  fontSize: "0.78rem",
-                  color: "var(--text-muted)"
-                }}
+                className="mono-label"
+                style={{ display: "flex", justifyContent: "space-between", marginTop: "0.25rem" }}
               >
-                <span>0.10 (Deterministic)</span>
-                <span>1.00 (Baseline)</span>
-                <span>2.00 (High Randomness)</span>
+                <span>0.10 Deterministic</span>
+                <span>1.00 Neutral</span>
+                <span>2.00 High Variance</span>
               </div>
             </div>
           </div>
@@ -218,15 +210,14 @@ export const TemperatureTokenLab: React.FC = () => {
             <span>{preset.prefix}</span>
             <span
               style={{
-                background: "#0f766e",
-                color: "#ffffff",
+                background: "#1B4332",
+                color: "#F6F3EC",
                 padding: "2px 6px",
-                borderRadius: "4px",
                 marginLeft: "4px",
-                fontWeight: 700
+                fontWeight: 600
               }}
             >
-              {sampledToken ?? " [next token?]"}
+              {sampledToken ?? " [next_token]"}
             </span>
           </div>
 
@@ -242,11 +233,11 @@ export const TemperatureTokenLab: React.FC = () => {
                     <div className="bar-bg">
                       <div className="bar-fg" style={{ width: `${Math.max(pct, 1)}%` }} />
                     </div>
-                    <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginTop: "2px" }}>
-                      Logit: {item.logit.toFixed(1)} &bull; {item.note}
+                    <div className="mono-label" style={{ marginTop: "0.25rem", textTransform: "none" }}>
+                      logit {item.logit.toFixed(1)} &mdash; {item.note}
                     </div>
                   </div>
-                  <strong style={{ textAlign: "right", fontSize: "0.9rem" }}>
+                  <strong className="mono-label" style={{ textAlign: "right", color: "var(--text-ink)" }}>
                     {pct.toFixed(1)}%
                   </strong>
                 </div>
@@ -254,18 +245,18 @@ export const TemperatureTokenLab: React.FC = () => {
             })}
           </div>
 
-          <div className="action-row" style={{ marginTop: "1rem" }}>
-            <button type="button" className="btn btn-teal" onClick={handleSample}>
-              <Sparkles size={15} aria-hidden="true" /> Sample Next Token
+          <div className="action-row" style={{ marginTop: "1.25rem" }}>
+            <button type="button" className="btn btn-primary" onClick={handleSample}>
+              Draw Sample Token
             </button>
-            <span style={{ fontSize: "0.86rem", color: "var(--text-muted)" }}>
-              Formula: p(i) = exp(logit_i / T) / &Sigma; exp(logit_j / T)
+            <span className="mono-label" style={{ textTransform: "none" }}>
+              p(i) = exp(z_i / T) / &Sigma; exp(z_j / T)
             </span>
           </div>
         </div>
       ) : (
         <div>
-          <div className="tab-row" style={{ marginBottom: "1.25rem" }}>
+          <div className="tab-row" style={{ display: "inline-flex", marginBottom: "1.25rem" }}>
             {(["underfit", "balanced", "overfit"] as FitMode[]).map((mode) => (
               <button
                 key={mode}
@@ -280,64 +271,56 @@ export const TemperatureTokenLab: React.FC = () => {
           </div>
 
           <div className="grid-2" style={{ alignItems: "center" }}>
-            <div
-              style={{
-                background: "var(--bg-elevated)",
-                borderRadius: "var(--radius-md)",
-                padding: "1rem",
-                border: "1px solid var(--border-subtle)"
-              }}
-            >
+            <div style={{ background: "var(--bg-paper)", border: "1px solid var(--rule-hairline)", padding: "1rem" }}>
               <svg
                 viewBox="0 0 400 190"
                 width="100%"
                 role="img"
-                aria-label={`Scatter plot demonstrating ${FIT_DATA[fitMode].label}`}
+                aria-label={`Regression plot showing ${FIT_DATA[fitMode].label}`}
               >
-                <line x1="20" y1="170" x2="385" y2="170" stroke="#94a3b8" strokeWidth="1.5" />
-                <line x1="20" y1="15" x2="20" y2="170" stroke="#94a3b8" strokeWidth="1.5" />
+                <line x1="20" y1="170" x2="385" y2="170" stroke="#161614" strokeWidth="1.5" />
+                <line x1="20" y1="15" x2="20" y2="170" stroke="#161614" strokeWidth="1.5" />
                 <path
                   d={FIT_DATA[fitMode].pathD}
                   fill="none"
-                  stroke="#1d4ed8"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                  stroke="#1B4332"
+                  strokeWidth="3"
+                  strokeLinejoin="miter"
                 />
                 {DATA_POINTS.map((pt, i) => (
                   <circle
                     key={i}
                     cx={pt.x}
                     cy={pt.y}
-                    r={pt.type === "train" ? 5 : 6}
-                    fill={pt.type === "train" ? "#0f172a" : "#0f766e"}
-                    stroke="#ffffff"
+                    r={pt.type === "train" ? 4.5 : 5.5}
+                    fill={pt.type === "train" ? "#161614" : "#B83B24"}
+                    stroke="#FBF9F4"
                     strokeWidth="1.5"
                   />
                 ))}
               </svg>
-              <div style={{ display: "flex", gap: "1rem", fontSize: "0.8rem", marginTop: "0.4rem" }}>
-                <span>&bull; Dark dots = Training data</span>
-                <span style={{ color: "var(--accent-teal)", fontWeight: 700 }}>
-                  &bull; Teal dots = Unseen test data
-                </span>
+              <div className="mono-label" style={{ display: "flex", gap: "1.25rem", marginTop: "0.5rem" }}>
+                <span>&bull; Ink = Training Set</span>
+                <span style={{ color: "var(--accent-vermilion)" }}>&bull; Vermilion = Unseen Test Set</span>
               </div>
             </div>
 
             <div>
-              <div style={{ display: "flex", gap: "0.75rem", marginBottom: "1rem" }}>
-                <div className="card" style={{ flex: 1, padding: "0.9rem" }}>
-                  <span className="card-tag">Training Accuracy</span>
-                  <strong style={{ fontSize: "1.5rem" }}>{FIT_DATA[fitMode].trainAcc}</strong>
+              <div className="grid-2" style={{ marginBottom: "1rem" }}>
+                <div className="flat-card" style={{ padding: "1rem" }}>
+                  <span className="mono-label">Training Score</span>
+                  <strong style={{ fontFamily: "var(--font-serif)", fontSize: "2rem" }}>
+                    {FIT_DATA[fitMode].trainAcc}
+                  </strong>
                 </div>
-                <div className="card" style={{ flex: 1, padding: "0.9rem" }}>
-                  <span className="card-tag">Unseen Test Accuracy</span>
-                  <strong style={{ fontSize: "1.5rem", color: "var(--accent-teal)" }}>
+                <div className="flat-card" style={{ padding: "1rem" }}>
+                  <span className="mono-label">Unseen Test Score</span>
+                  <strong style={{ fontFamily: "var(--font-serif)", fontSize: "2rem", color: "var(--accent-forest)" }}>
                     {FIT_DATA[fitMode].testAcc}
                   </strong>
                 </div>
               </div>
-              <div className="takeaway-box">{FIT_DATA[fitMode].diagnosis}</div>
+              <div className="takeaway-rule">{FIT_DATA[fitMode].diagnosis}</div>
             </div>
           </div>
         </div>

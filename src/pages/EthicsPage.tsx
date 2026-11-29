@@ -7,27 +7,29 @@ export const EthicsPage: React.FC = () => {
   return (
     <>
       <header className="page-header">
-        <span className="eyebrow">Module 03 &bull; Ethical AI &amp; Integrity</span>
-        <h1>Navigating Academic Integrity, Bias &amp; Privacy</h1>
+        <span className="mono-label mono-label-accent">Module 03 // Integrity &amp; Governance</span>
+        <h1>Academic Integrity, Data Privacy &amp; Bias</h1>
         <p className="page-lead">
-          Learn where legitimate study support ends and academic dishonesty begins, protect student privacy, and cite AI assistance transparently.
+          Draw a clean line between legitimate learning assistance and authorship violations, safeguard student data, and document AI tools accurately in MLA style.
         </p>
       </header>
 
-      <section className="grid-3" aria-label="Ethical AI Concept Cards">
-        {ETHICS_CARDS.map((card) => (
-          <article key={card.id} className="card">
+      <section className="almanac-grid" aria-label="Ethics Readings">
+        {ETHICS_CARDS.map((card, idx) => (
+          <article key={card.id} className="almanac-col">
             <div>
-              <div className="card-tag">{card.tag}</div>
+              <span className="mono-label">
+                0{idx + 1} &mdash; {card.tag}
+              </span>
               <h2>{card.title}</h2>
               <p>{card.summary}</p>
             </div>
             <div>
-              <div className="takeaway-box">
-                <strong>Key Takeaway:</strong> {card.keyTakeaway}
+              <div className="takeaway-rule">
+   ``             <strong>Core Principle:</strong> {card.keyTakeaway}
               </div>
-              <div className="source-meta">
-                Source: {card.sourceLabel} ({card.sourceYear})
+              <div className="source-footnote">
+                Ref: {card.sourceLabel} ({card.sourceYear})
               </div>
             </div>
           </article>
@@ -39,10 +41,10 @@ export const EthicsPage: React.FC = () => {
       <QuizEngine
         moduleId="ethics"
         badgeId="guardian"
-        title="Module 3 Knowledge Check: Responsible AI Use"
+        title="Module 03 Mastery Check: Responsible AI Use"
         questions={QUIZZES.ethics}
         nextHref="./profile.html"
-        nextLabel="View My Progress Dashboard"
+        nextLabel="Inspect Progress Dossier"
       />
     </>
   );

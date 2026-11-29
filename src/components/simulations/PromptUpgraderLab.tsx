@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { CheckCircle2, Sparkles, XCircle } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useProgress } from "../../context/ProgressContext";
 
 interface PromptScore {
@@ -58,49 +58,47 @@ export const PromptUpgraderLab: React.FC = () => {
     setPromptText(SAMPLE_STRONG);
     const first = completeLab("prompt-upgrader", "prompt-engineer", 35);
     if (first) {
-      setXpNotice("Lab Achievement unlocked: RTCF Prompt Architect (+35 XP)!");
+      setXpNotice("Lab Badge Unlocked: RTCF Prompt Architect (+35 XP).");
     }
   };
 
   const handleCheckOwn = () => {
     if (score.total >= 80) {
       const first = completeLab("prompt-upgrader", "prompt-engineer", 35);
-      if (first) {
-        setXpNotice("Your custom prompt scored 80+/100! Badge unlocked (+35 XP).");
-      } else {
-        setXpNotice(`Strong engineered prompt (${score.total}/100)!`);
-      }
+      setXpNotice(
+        first
+          ? "Your custom prompt scored 80+/100. Badge unlocked (+35 XP)."
+          : `Prompt verified at ${score.total}/100.`
+      );
     } else {
       setXpNotice(
-        `Current score: ${score.total}/100. Add the missing RTCF dimensions below to reach 80+.`
+        `Current score: ${score.total}/100. Satisfy at least four RTCF criteria below to reach 80+.`
       );
     }
   };
 
   const checklist = [
-    { label: "Role (e.g., 'Act as an AP Physics tutor')", ok: score.hasRole },
-    { label: "Task (clear action verb like 'quiz', 'critique', 'compare')", ok: score.hasTask },
-    { label: "Context (grade level, subject, specific unit, 14+ words)", ok: score.hasContext },
-    { label: "Format (table, bullets, step-by-step, one question at a time)", ok: score.hasFormat },
-    { label: "Active Recall / Guardrail (hints, wait for my attempt, cite source)", ok: score.hasVerification }
+    { label: "Role — specifies persona (e.g., 'Act as an AP Physics tutor')", ok: score.hasRole },
+    { label: "Task — explicit cognitive action ('quiz', 'critique', 'compare')", ok: score.hasTask },
+    { label: "Context — grade level, course/topic, 14+ words", ok: score.hasContext },
+    { label: "Format — table, bullets, step-by-step, or one question at a time", ok: score.hasFormat },
+    { label: "Guardrail — hints only, wait for attempt, or require citations", ok: score.hasVerification }
   ];
 
   return (
     <section className="lab-panel" aria-labelledby="lab2-title">
       <div className="lab-header">
         <div>
-          <span className="card-tag">Interactive Studio &bull; Live Rubric Parser</span>
-          <h2 id="lab2-title" style={{ margin: 0 }}>
-            RTCF Prompt Upgrader &amp; Grounding Comparator
-          </h2>
+          <span className="mono-label">Interactive Instrument 02 // Rubric Parser</span>
+          <h2 id="lab2-title">RTCF Prompt Scorer &amp; RAG Grounding Comparison</h2>
         </div>
-        <span className={`pill ${score.total >= 80 ? "pill-green" : score.total >= 40 ? "pill-amber" : "pill-red"}`}>
-          Live Prompt Score: {score.total} / 100
+        <span className={`tag ${score.total >= 80 ? "tag-green" : score.total >= 40 ? "tag-amber" : "tag-red"}`}>
+          Score: {score.total} / 100
         </span>
       </div>
 
       {xpNotice && (
-        <div className="banner banner-info" role="status" aria-live="polite">
+        <div className="banner banner-success" role="status" aria-live="polite">
           {xpNotice}
         </div>
       )}
@@ -108,57 +106,49 @@ export const PromptUpgraderLab: React.FC = () => {
       <div className="grid-2">
         <div>
           <label htmlFor="prompt-editor" className="field-label">
-            Draft or Edit Your Study Prompt
+            Study Prompt Input
           </label>
           <textarea
             id="prompt-editor"
             value={promptText}
             onChange={(e) => setPromptText(e.target.value)}
-            aria-describedby="prompt-help"
           />
-          <p id="prompt-help" style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: "0.4rem" }}>
-            Tip: Aim for 80+ by specifying Role, Task, Context, Format, and an active-learning guardrail.
-          </p>
-          <div className="action-row" style={{ marginTop: "0.75rem" }}>
+          <div className="action-row" style={{ marginTop: "0.85rem" }}>
             <button type="button" className="btn btn-primary btn-sm" onClick={handleCheckOwn}>
-              Score My Prompt
+              Verify Score
             </button>
-            <button type="button" className="btn btn-teal btn-sm" onClick={handleLoadStrong}>
-              <Sparkles size={14} aria-hidden="true" /> Upgrade to Strong RTCF Example
+            <button type="button" className="btn btn-forest btn-sm" onClick={handleLoadStrong}>
+              Load High-Scoring RTCF Example
             </button>
             <button
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={() => setPromptText(SAMPLE_WEAK)}
             >
-              Reset to Vague
+              Reset
             </button>
           </div>
         </div>
 
         <div>
-          <h3 style={{ marginTop: 0, fontSize: "1rem" }}>Real-Time Diagnostic Rubric</h3>
-          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.55rem" }}>
+          <span className="field-label">Live Structural Checklist</span>
+          <ul style={{ listStyle: "none", padding: 0, margin: 0, borderTop: "1px solid var(--rule-hairline)" }}>
             {checklist.map((item) => (
               <li
                 key={item.label}
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "0.55rem",
-                  padding: "0.55rem 0.75rem",
-                  borderRadius: "var(--radius-sm)",
-                  background: item.ok ? "var(--status-green-bg)" : "var(--bg-elevated)",
-                  color: item.ok ? "var(--status-green)" : "var(--text-secondary)",
-                  fontSize: "0.88rem",
-                  fontWeight: 600
+                  gap: "0.6rem",
+                  padding: "0.55rem 0.65rem",
+                  borderBottom: "1px solid var(--rule-hairline)",
+                  background: item.ok ? "var(--accent-forest-soft)" : "transparent",
+                  color: item.ok ? "var(--accent-forest)" : "var(--text-muted)",
+                  fontSize: "0.86rem",
+                  fontWeight: item.ok ? 600 : 400
                 }}
               >
-                {item.ok ? (
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                ) : (
-                  <XCircle size={16} aria-hidden="true" />
-                )}
+                {item.ok ? <Check size={15} aria-hidden="true" /> : <X size={15} aria-hidden="true" />}
                 <span>{item.label}</span>
               </li>
             ))}
@@ -166,11 +156,14 @@ export const PromptUpgraderLab: React.FC = () => {
         </div>
       </div>
 
-      <hr style={{ border: "none", borderTop: "1px solid var(--border-subtle)", margin: "1.75rem 0" }} />
-
-      <div>
-        <div className="lab-header" style={{ borderBottom: "none", marginBottom: "0.5rem", paddingBottom: 0 }}>
-          <h3 style={{ margin: 0 }}>Grounded (RAG) vs. Ungrounded Answer Comparison</h3>
+      <div style={{ borderTop: "1px solid var(--rule-strong)", marginTop: "1.75rem", paddingTop: "1.4rem" }}>
+        <div className="lab-header" style={{ borderBottom: "none", marginBottom: "0.75rem", paddingBottom: 0 }}>
+          <div>
+            <span className="mono-label">Verification Principle</span>
+            <h3 style={{ fontFamily: "var(--font-serif)", fontSize: "1.35rem", margin: "0.2rem 0 0" }}>
+              Ungrounded Memory vs. Grounded Source Context (RAG)
+            </h3>
+          </div>
           <div className="tab-row">
             <button
               type="button"
@@ -178,7 +171,7 @@ export const PromptUpgraderLab: React.FC = () => {
               aria-pressed={groundingMode === "ungrounded"}
               onClick={() => setGroundingMode("ungrounded")}
             >
-              Ungrounded (Memory Only)
+              Ungrounded
             </button>
             <button
               type="button"
@@ -186,7 +179,7 @@ export const PromptUpgraderLab: React.FC = () => {
               aria-pressed={groundingMode === "grounded"}
               onClick={() => setGroundingMode("grounded")}
             >
-              Grounded (With Source Notes)
+              Grounded (RAG)
             </button>
           </div>
         </div>
@@ -194,26 +187,26 @@ export const PromptUpgraderLab: React.FC = () => {
         <div className="code-output">
           {groundingMode === "ungrounded" ? (
             <>
-              <div>Prompt: &quot;What late-work policy does our AP Physics syllabus specify?&quot;</div>
+              <div>QUERY: &quot;What late-lab penalty does our AP Physics syllabus specify?&quot;</div>
               <br />
-              <div style={{ color: "#fca5a5" }}>
-                [Ungrounded Risk] &quot;Most AP Physics classes deduct 10% per school day and stop accepting labs after one week.&quot;
+              <div style={{ color: "#f7b2a6" }}>
+                [UNGROUNDED GUESS] &quot;Most AP Physics classes deduct 10% per school day and stop accepting labs after one week.&quot;
               </div>
-              <div style={{ color: "#cbd5e1", marginTop: "0.5rem" }}>
-                &rarr; Sounds plausible, but completely fabricated for your actual classroom.
+              <div style={{ color: "#d4cec0", marginTop: "0.45rem" }}>
+                &rarr; Fluent but fabricated; the model has never seen your teacher&apos;s document.
               </div>
             </>
           ) : (
             <>
               <div>
-                Prompt: &quot;Using ONLY the pasted syllabus text below, state the late-lab policy and quote the exact line. If missing, say Not Specified.&quot;
+                QUERY: &quot;Using ONLY the pasted syllabus excerpt below, quote the late-lab rule verbatim. If absent, state Not Specified.&quot;
               </div>
               <br />
-              <div style={{ color: "#86efac" }}>
-                [Grounded Output] &quot;Labs submitted within 48 hours of the lab date receive up to 85% credit; after 48 hours, students must attend office hours.&quot;
+              <div style={{ color: "#a7d7be" }}>
+                [GROUNDED RESPONSE] &quot;Labs submitted within 48 hours of the lab date receive up to 85% credit; after 48 hours, students must attend office hours.&quot;
               </div>
-              <div style={{ color: "#cbd5e1", marginTop: "0.5rem" }}>
-                &rarr; Verifiable, traceable, and immune to generic guesswork.
+              <div style={{ color: "#d4cec0", marginTop: "0.45rem" }}>
+                &rarr; Directly auditable against your primary source.
               </div>
             </>
           )}
