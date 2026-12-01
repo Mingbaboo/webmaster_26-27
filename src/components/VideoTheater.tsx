@@ -1,79 +1,137 @@
 import React, { useState } from "react";
-import { ArrowUpRight, Play } from "lucide-react";
+import { ArrowUpRight, Film, Play } from "lucide-react";
 import type { VideoLesson } from "../data/mediaAndLabs";
 
 interface VideoTheaterProps {
-  lesson: VideoLesson;
+  lesson?: VideoLesson;
+  lessons?: VideoLesson[];
 }
 
-export const VideoTheater: React.FC<VideoTheaterProps> = ({ lesson }) => {
+export const VideoTheater: React.FC<VideoTheaterProps> = ({ lesson, lessons }) => {
+  const playlist = lessons && lessons.length > 0 ? lessons : lesson ? [lesson] : [];
+  const [activeIdx, setActiveIdx] = useState<number>(0);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [startSeconds, setStartSeconds] = useState<number>(0);
+  const [thumbFailed, setThumbFailed] = useState<Record<string, boolean>>({});
+
+  if (playlist.length === 0) return null;
+  const active = playlist[activeIdx] ?? playlist[0];
+
+  const handleSelectLesson = (idx: number) => {
+    setActiveIdx(idx);
+    setIsLoaded(false);
+    setStartSeconds(0);
+  };
 
   const handleLoadAt = (seconds: number) => {
     setStartSeconds(seconds);
     setIsLoaded(true);
   };
 
-  const embedUrl = `https://www.youtube-nocookie.com/embed/${lesson.youtubeId}?start=${startSeconds}&autoplay=1&rel=0`;
+  const thumbUrl = `https://i.ytimg.com/vi/${active.youtubeId}/hqdefault.jpg`;
+  const embedUrl = `https://www.youtube-nocookie.com/embed/${active.youtubeId}?start=${startSeconds}&autoplay=1&rel=0`;
 
   return (
-    <section className="lab-panel" aria-labelledby={`video-title-${lesson.id}`}>
-      <div className="lab-header">
+    <section className="editorial-section-block" aria-labelledby={`video-title-${active.id}`}>
+      <div className="editorial-section-head">
         <div>
-          <span className="mono-label mono-label-accent">{lesson.moduleTag} // Click-to-Load Video</span>
-          <h2 id={`video-title-${lesson.id}`}>{lesson.title}</h2>
-          <p style={{ margin: "0.35rem 0 0", fontSize: "0.9rem", color: "var(--text-muted)" }}>
-            {lesson.creator} &bull; {lesson.duration}
+          <span className="kicker">
+            <Film size={14} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: "5px" }} />
+            {active.moduleTag}
+          </span>
+          <h2 id={`video-title-${active.id}`}>{active.title}</h2>
+          <p className="subline">
+            {active.creator} &bull; {active.duration}
           </p>
         </div>
         <a
-          href={lesson.watchUrl}
+          href={active.watchUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="btn btn-secondary btn-sm"
         >
-          Open on YouTube <ArrowUpRight size={14} aria-hidden="true" />
+          Watch on YouTube <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       </div>
+
+      {playlist.length > 1 && (
+        <div className="video-playlist-strip" role="tablist" aria-label="Choose Video Lesson">
+          {playlist.map((vid, idx) => (
+            <button
+              key={vid.id}
+              type="button"
+              role="tab"
+              aria-selected={idx === activeIdx}
+              className={`playlist-card ${idx === activeIdx ? "active" : ""}`}
+              onClick={() => handleSelectLesson(idx)}
+            >
+              <div className="playlist-thumb-box">
+                {!thumbFailed[vid.id] ? (
+                  <img
+                    src={`https://i.ytimg.com/vi/${vid.youtubeId}/mqdefault.jpg`}
+                    alt=""
+                    loading="lazy"
+                    onError={() => setThumbFailed((prev) => ({ ...prev, [vid.id]: true }))}
+                  />
+                ) : (
+                  <div className="thumb-fallback-mini">0{idx + 1}</div>
+                )}
+              </div>
+              <div className="playlist-meta">
+                <span className="playlist-num">Lesson 0{idx + 1} &bull; {vid.duration}</span>
+                <strong>{vid.title}</strong>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="video-grid">
         <div className="video-frame-wrap">
           {isLoaded ? (
             <iframe
-              key={startSeconds}
+              key={`${active.youtubeId}-${startSeconds}`}
               className="video-iframe"
               src={embedUrl}
-              title={lesson.title}
+              title={active.title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
             />
           ) : (
-            <div className="video-facade">
-              <div className="video-facade-grid" aria-hidden="true" />
-              <div className="video-facade-inner">
-                <span className="mono-label" style={{ color: "var(--theme-highlight)" }}>
-                  PRIVACY-ENHANCED EMBED &bull; ZERO TRACKING UNTIL PLAY
+            <button
+              type="button"
+              className="video-poster-btn"
+              onClick={() => handleLoadAt(0)}
+              aria-label={`Play video: ${active.title}`}
+            >
+              {!thumbFailed[active.id] && (
+                <img
+                  src={thumbUrl}
+                  alt={`Video preview for ${active.title}`}
+                  className="video-poster-img"
+                  onError={() => setThumbFailed((prev) => ({ ...prev, [active.id]: true }))}
+                />
+              )}
+              <div className="video-poster-scrim" />
+              <div className="video-poster-content">
+                <span className="play-circle" aria-hidden="true">
+                  <Play size={26} fill="currentColor" />
                 </span>
-                <h3>{lesson.title}</h3>
-                <p>{lesson.summary}</p>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => handleLoadAt(0)}
-                >
-                  <Play size={15} aria-hidden="true" /> Load &amp; Play Video
-                </button>
+                <div>
+                  <span className="poster-badge">Click to stream (privacy-enhanced embed)</span>
+                  <h3>{active.title}</h3>
+                  <p>{active.summary}</p>
+                </div>
               </div>
-            </div>
+            </button>
           )}
         </div>
 
         <div className="video-notes">
           <div>
-            <span className="field-label">Jump to Key Chapter</span>
+            <span className="field-label">Jump to Chapter</span>
             <ul className="chapter-list">
-              {lesson.chapters.map((ch) => (
+              {active.chapters.map((ch) => (
                 <li key={ch.timeLabel}>
                   <button
                     type="button"
@@ -89,10 +147,10 @@ export const VideoTheater: React.FC<VideoTheaterProps> = ({ lesson }) => {
           </div>
 
           <div className="offline-box">
-            <span className="mono-label">Offline Key Takeaways (No Wi-Fi Needed)</span>
-            <ul style={{ margin: "0.45rem 0 0", paddingLeft: "1.1rem", fontSize: "0.86rem" }}>
-              {lesson.offlineTakeaways.map((point) => (
-                <li key={point} style={{ marginBottom: "0.3rem" }}>
+            <span className="kicker">Key Takeaways (Works Offline)</span>
+            <ul style={{ margin: "0.45rem 0 0", paddingLeft: "1.15rem", fontSize: "0.89rem" }}>
+              {active.offlineTakeaways.map((point) => (
+                <li key={point} style={{ marginBottom: "0.35rem" }}>
                   {point}
                 </li>
               ))}
