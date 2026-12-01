@@ -39,7 +39,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     if (unanswered > 0) {
       setSubmitted(true);
       setJustPassed(false);
-      setStatusMessage(`Answer all ${questions.length} items before grading (${unanswered} remaining).`);
+      setStatusMessage(`Please answer all ${questions.length} questions before grading (${unanswered} left).`);
       return;
     }
 
@@ -55,13 +55,13 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
       setJustPassed(true);
       setStatusMessage(
         firstTime
-          ? `Result: ${correctCount}/${questions.length}. Module mastered (+100 XP & credential unlocked).`
-          : `Result: ${correctCount}/${questions.length}. Mastery confirmed (XP already recorded).`
+          ? `Score: ${correctCount}/${questions.length}. Module mastered (+100 XP & medal unlocked)!`
+          : `Score: ${correctCount}/${questions.length}. Mastery confirmed (XP already recorded).`
       );
     } else {
       setJustPassed(false);
       setStatusMessage(
-        `Result: ${correctCount}/${questions.length}. Reach at least ${passing}/${questions.length} to earn the mastery stamp.`
+        `Score: ${correctCount}/${questions.length}. Reach at least ${passing}/${questions.length} to unlock this module's medal.`
       );
     }
   };
@@ -77,7 +77,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     <section className="quiz-wrapper" aria-labelledby={`quiz-heading-${moduleId}`}>
       <div className="lab-header">
         <div>
-          <span className="mono-label mono-label-accent">Assessment // 5 Questions (80% to Pass)</span>
+          <span className="mono-label mono-label-accent">Mastery Check &bull; 5 Questions (80% to Pass)</span>
           <h2 id={`quiz-heading-${moduleId}`}>{title}</h2>
         </div>
         {alreadyMastered && <span className="tag tag-green">Mastered (+100 XP)</span>}
@@ -93,22 +93,28 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 {idx + 1}. {q.prompt}
               </legend>
               <div>
-                {q.options.map((opt, optIdx) => (
-                  <label key={opt} className="quiz-option">
-                    <input
-                      type="radio"
-                      name={q.id}
-                      checked={chosen === optIdx}
-                      onChange={() => handleSelect(q.id, optIdx)}
-                    />
-                    <span>{opt}</span>
-                  </label>
-                ))}
+                {q.options.map((opt, optIdx) => {
+                  const isSelected = chosen === optIdx;
+                  return (
+                    <label
+                      key={opt}
+                      className={`quiz-option ${isSelected ? "selected" : ""}`}
+                    >
+                      <input
+                        type="radio"
+                        name={q.id}
+                        checked={isSelected}
+                        onChange={() => handleSelect(q.id, optIdx)}
+                      />
+                      <span>{opt}</span>
+                    </label>
+                  );
+                })}
               </div>
               {submitted && (
                 <div className={`quiz-feedback ${chosen !== undefined && isCorrect ? "ok" : "bad"}`}>
                   {chosen === undefined
-                    ? "Select an option to grade this item."
+                    ? "Select an option to check this question."
                     : isCorrect
                     ? `Correct — ${q.explanation}`
                     : `Review — ${q.explanation}`}
@@ -120,10 +126,10 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
         <div className="action-row">
           <button type="submit" className="btn btn-primary">
-            Grade Assessment
+            Check Answers
           </button>
           <button type="button" className="btn btn-secondary" onClick={handleReset}>
-            <RotateCcw size={14} aria-hidden="true" /> Clear
+            <RotateCcw size={15} aria-hidden="true" /> Clear
           </button>
           {nextHref && nextLabel && (
             <a href={nextHref} className="btn btn-forest">
@@ -141,18 +147,18 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               className="mastery-stamp-svg"
               aria-hidden="true"
             >
-              <rect x="4" y="4" width="66" height="66" fill="none" stroke="#18533f" strokeWidth="3" />
-              <rect x="9" y="9" width="56" height="56" fill="none" stroke="#18533f" strokeWidth="1" strokeDasharray="3 2" />
-              <text x="37" y="33" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="10" fontWeight="700" fill="#18533f">
-                VERIFIED
+              <rect x="4" y="4" width="66" height="66" rx="8" fill="none" stroke="#047857" strokeWidth="3" />
+              <rect x="9" y="9" width="56" height="56" rx="5" fill="none" stroke="#047857" strokeWidth="1" strokeDasharray="3 2" />
+              <text x="37" y="33" textAnchor="middle" fontFamily="Plus Jakarta Sans, sans-serif" fontSize="10" fontWeight="700" fill="#047857">
+                MASTERED
               </text>
-              <text x="37" y="49" textAnchor="middle" fontFamily="Newsreader, Georgia, serif" fontSize="15" fontWeight="600" fill="#18533f">
+              <text x="37" y="50" textAnchor="middle" fontFamily="Fraunces, Georgia, serif" fontSize="16" fontWeight="700" fill="#047857">
                 +100 XP
               </text>
             </svg>
             <div>
               <span className="mono-label" style={{ color: "var(--accent-pine)" }}>
-                Credential Stamped to Local Record
+                Credential Saved to Local Record
               </span>
               <div style={{ fontWeight: 600, color: "var(--accent-pine)", marginTop: "0.2rem" }}>
                 {statusMessage}
@@ -165,7 +171,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               role="status"
               aria-live="polite"
               className="banner"
-              style={{ marginTop: "1.1rem", marginBottom: 0 }}
+              style={{ marginTop: "1.15rem", marginBottom: 0 }}
             >
               {statusMessage}
             </div>

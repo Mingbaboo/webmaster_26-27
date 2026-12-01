@@ -1,6 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./styles/global.css";
+import { ToastProvider } from "./context/ToastContext";
+import { AuthProvider } from "./context/AuthContext";
 import { ProgressProvider } from "./context/ProgressContext";
 import { Layout } from "./components/Layout";
 import { HomePage } from "./pages/HomePage";
@@ -36,9 +38,13 @@ if (rootEl) {
 
   ReactDOM.createRoot(rootEl).render(
     <React.StrictMode>
-      <ProgressProvider>
-        <Layout currentPage={pageAttr}>{renderPage(pageAttr)}</Layout>
-      </ProgressProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <ProgressProvider>
+            <Layout currentPage={pageAttr}>{renderPage(pageAttr)}</Layout>
+          </ProgressProvider>
+        </AuthProvider>
+      </ToastProvider>
     </React.StrictMode>
   );
 }

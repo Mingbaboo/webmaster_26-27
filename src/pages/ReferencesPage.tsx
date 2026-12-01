@@ -20,11 +20,11 @@ export const ReferencesPage: React.FC = () => {
 
   return (
     <>
-      <header className="page-header draftsman-grid">
+      <header className="page-header">
         <span className="mono-label mono-label-accent">Documentation &amp; Bibliography</span>
-        <h1>References, Editorial Architecture &amp; Standards</h1>
+        <h1>References, Architecture &amp; Standards</h1>
         <p className="page-lead">
-          Design system rationale, client-side engineering stack, WCAG 2.2 AA accessibility compliance, curriculum framework alignment, and MLA 9th edition works cited.
+          Design rationale, client-side engineering stack, WCAG 2.2 AA accessibility compliance, curriculum framework alignment, and MLA 9th edition works cited.
         </p>
       </header>
 
@@ -32,12 +32,12 @@ export const ReferencesPage: React.FC = () => {
         <article className="flat-card">
           <div>
             <span className="mono-label mono-label-accent">Design &amp; Engineering</span>
-            <h2>Multi-Theme Editorial Architecture &amp; Stack</h2>
+            <h2>Multi-Theme Architecture &amp; Stack</h2>
             <p>
-              ScholarStack is built as a custom multi-page <strong>React 18 + TypeScript</strong> application bundled with <strong>Vite</strong>. Each learning module carries its own WCAG-verified subject palette—<strong>Fjord Teal</strong> (Overview), <strong>Cobalt &amp; Slate</strong> (Module 01 Mechanics), <strong>Deep Pine &amp; Sage</strong> (Module 02 Workflows), and <strong>Deep Plum &amp; Ochre</strong> (Module 03 Ethics)—unified by Newsreader serif, IBM Plex Sans, IBM Plex Mono, and bespoke inline SVG artwork.
+              ScholarStack is built from scratch as a multi-page <strong>React 18 + TypeScript</strong> application bundled with <strong>Vite</strong>. Each learning module carries a distinct, WCAG-verified subject palette—<strong>Ocean Teal</strong> (Overview), <strong>Royal Cobalt</strong> (Module 01 Mechanics), <strong>Emerald Jade</strong> (Module 02 Workflows), and <strong>Berry Plum</strong> (Module 03 Ethics)—paired with <strong>Fraunces</strong> headings, <strong>Plus Jakarta Sans</strong> body copy, and custom inline SVG diagrams.
             </p>
             <p style={{ marginBottom: 0 }}>
-              <strong>Open-Source Dependencies:</strong> React (MIT), Vite (MIT), TypeScript (Apache-2.0), and Lucide React (ISC). Curated video embeds use privacy-enhanced click-to-load facades paired with offline takeaway notes.
+              <strong>Open-Source Dependencies:</strong> React (MIT), Vite (MIT), TypeScript (Apache-2.0), and Lucide React (ISC). Curated videos use privacy-enhanced click-to-load embeds paired with offline study summaries.
             </p>
           </div>
         </article>
@@ -47,10 +47,10 @@ export const ReferencesPage: React.FC = () => {
             <span className="mono-label mono-label-accent">Inclusive Standards</span>
             <h2>WCAG 2.2 AA Accessibility</h2>
             <p>
-              Every route includes semantic HTML5 landmarks, a keyboard-first skip link, high-contrast <code>2px</code> focus outlines, ARIA live status announcements for interactive labs and quizzes, and <code>prefers-reduced-motion</code> fallbacks for UI transitions and mastery stamp animations.
+              Every route includes semantic HTML5 landmarks, a keyboard-first skip link, high-contrast focus outlines, ARIA live status announcements for interactive labs and quizzes, and <code>prefers-reduced-motion</code> fallbacks for UI transitions and mastery stamp animations.
             </p>
             <p style={{ marginBottom: 0 }}>
-              Color never conveys meaning alone: every policy tier, attention weight, quiz result, and medal pairs color with explicit labels and numeric metrics. Layouts reflow cleanly down to 320px viewports at 200% zoom.
+              Color never communicates meaning alone: every policy tier, attention weight, quiz result, and achievement medal pairs color with explicit text labels and numeric metrics. Layouts reflow cleanly down to 320px viewports at 200% zoom.
             </p>
           </div>
         </article>
@@ -102,7 +102,7 @@ export const ReferencesPage: React.FC = () => {
                 paddingLeft: "1.5rem",
                 textIndent: "-1.5rem",
                 color: "var(--text-body)",
-                fontSize: "0.93rem"
+                fontSize: "0.95rem"
               }}
             >
               <span>{src.citation} </span>

@@ -36,7 +36,7 @@ export const ToolsPage: React.FC = () => {
 
   return (
     <>
-      <header className="page-header draftsman-grid">
+      <header className="page-header">
         <span className="mono-label mono-label-accent">Module 02 // Pine Track &bull; Applied Study Workflows</span>
         <h1>Structured Prompting &amp; Vetted Student Tools</h1>
         <p className="page-lead">

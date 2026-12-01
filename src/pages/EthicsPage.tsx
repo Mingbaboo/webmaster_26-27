@@ -9,7 +9,7 @@ import { QuizEngine } from "../components/QuizEngine";
 export const EthicsPage: React.FC = () => {
   return (
     <>
-      <header className="page-header draftsman-grid">
+      <header className="page-header">
         <span className="mono-label mono-label-accent">Module 03 // Plum Track &bull; Integrity &amp; Governance</span>
         <h1>Academic Integrity, Data Privacy &amp; Bias</h1>
         <p className="page-lead">
