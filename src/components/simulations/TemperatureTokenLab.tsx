@@ -210,8 +210,8 @@ export const TemperatureTokenLab: React.FC = () => {
             <span>{preset.prefix}</span>
             <span
               style={{
-                background: "#1B4332",
-                color: "#F6F3EC",
+                background: "#0E4D52",
+                color: "#F2F4F1",
                 padding: "2px 6px",
                 marginLeft: "4px",
                 fontWeight: 600
@@ -278,30 +278,30 @@ export const TemperatureTokenLab: React.FC = () => {
                 role="img"
                 aria-label={`Regression plot showing ${FIT_DATA[fitMode].label}`}
               >
-                <line x1="20" y1="170" x2="385" y2="170" stroke="#161614" strokeWidth="1.5" />
-                <line x1="20" y1="15" x2="20" y2="170" stroke="#161614" strokeWidth="1.5" />
+                <line x1="20" y1="170" x2="385" y2="170" stroke="#101D1E" strokeWidth="1.5" />
+                <line x1="20" y1="15" x2="20" y2="170" stroke="#101D1E" strokeWidth="1.5" />
                 <path
-                  d={FIT_DATA[fitMode].pathD}
-                  fill="none"
-                  stroke="#1B4332"
-                  strokeWidth="3"
-                  strokeLinejoin="miter"
+                d={FIT_DATA[fitMode].pathD}
+                fill="none"
+                stroke="#0E4D52"
+                strokeWidth="3"
+                strokeLinejoin="miter"
+              />
+              {DATA_POINTS.map((pt, i) => (
+                <circle
+                  key={i}
+                  cx={pt.x}
+                  cy={pt.y}
+                  r={pt.type === "train" ? 4.5 : 5.5}
+                  fill={pt.type === "train" ? "#101D1E" : "#A63D2F"}
+                  stroke="#F9FAF8"
+                  strokeWidth="1.5"
                 />
-                {DATA_POINTS.map((pt, i) => (
-                  <circle
-                    key={i}
-                    cx={pt.x}
-                    cy={pt.y}
-                    r={pt.type === "train" ? 4.5 : 5.5}
-                    fill={pt.type === "train" ? "#161614" : "#B83B24"}
-                    stroke="#FBF9F4"
-                    strokeWidth="1.5"
-                  />
-                ))}
+              ))}
               </svg>
               <div className="mono-label" style={{ display: "flex", gap: "1.25rem", marginTop: "0.5rem" }}>
                 <span>&bull; Ink = Training Set</span>
-                <span style={{ color: "var(--accent-vermilion)" }}>&bull; Vermilion = Unseen Test Set</span>
+                <span style={{ color: "var(--accent-copper)" }}>&bull; Copper = Unseen Test Set</span>
               </div>
             </div>
 
@@ -315,7 +315,7 @@ export const TemperatureTokenLab: React.FC = () => {
                 </div>
                 <div className="flat-card" style={{ padding: "1rem" }}>
                   <span className="mono-label">Unseen Test Score</span>
-                  <strong style={{ fontFamily: "var(--font-serif)", fontSize: "2rem", color: "var(--accent-forest)" }}>
+                  <strong style={{ fontFamily: "var(--font-serif)", fontSize: "2rem", color: "var(--accent-fjord)" }}>
                     {FIT_DATA[fitMode].testAcc}
                   </strong>
                 </div>

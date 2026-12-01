@@ -1,6 +1,7 @@
 import React from "react";
 import { RotateCcw } from "lucide-react";
 import { BADGE_CATALOG, TOOL_DIRECTORY } from "../data/curriculum";
+import { BadgeMedal } from "../components/ConceptIllustration";
 import { useProgress } from "../context/ProgressContext";
 
 const ProgressRing: React.FC<{ value: number; max: number; label: string }> = ({
@@ -16,13 +17,13 @@ const ProgressRing: React.FC<{ value: number; max: number; label: string }> = ({
   return (
     <div style={{ textAlign: "center" }}>
       <svg width="108" height="108" viewBox="0 0 108 108" role="img" aria-label={`${label}: ${value} of ${max}`}>
-        <circle cx="54" cy="54" r={radius} fill="none" stroke="#D4CEC0" strokeWidth="7" />
+        <circle cx="54" cy="54" r={radius} fill="none" stroke="#C7D3CF" strokeWidth="7" />
         <circle
           cx="54"
           cy="54"
           r={radius}
           fill="none"
-          stroke="#1B4332"
+          stroke="#0E4D52"
           strokeWidth="7"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
@@ -35,7 +36,7 @@ const ProgressRing: React.FC<{ value: number; max: number; label: string }> = ({
           fontFamily="Newsreader, Georgia, serif"
           fontSize="20"
           fontWeight="600"
-          fill="#161614"
+          fill="#101D1E"
         >
           {value}/{max}
         </text>
@@ -45,7 +46,7 @@ const ProgressRing: React.FC<{ value: number; max: number; label: string }> = ({
           textAnchor="middle"
           fontFamily="IBM Plex Mono, monospace"
           fontSize="10"
-          fill="#5A574F"
+          fill="#4B6162"
         >
           {Math.round(ratio * 100)}%
         </text>
@@ -64,9 +65,9 @@ export const ProfilePage: React.FC = () => {
 
   return (
     <>
-      <header className="page-header">
+      <header className="page-header draftsman-grid">
         <span className="mono-label mono-label-accent">Student Transcript // Local Browser Record</span>
-        <h1>Progress Dossier &amp; Earned Credentials</h1>
+        <h1>Progress Dossier &amp; Earned Medals</h1>
         <p className="page-lead">
           Track module mastery, interactive lab milestones, and bookmarked study tools stored strictly inside local browser storage.
         </p>
@@ -82,8 +83,8 @@ export const ProfilePage: React.FC = () => {
           }}
         >
           <ProgressRing value={state.completedModules.length} max={3} label="Modules" />
-          <ProgressRing value={state.badges.length} max={badges.length} label="Credentials" />
-          <ProgressRing value={state.completedLabs.length} max={3} label="Labs Completed" />
+          <ProgressRing value={state.badges.length} max={badges.length} label="Medals" />
+          <ProgressRing value={state.completedLabs.length} max={4} label="Labs Completed" />
 
           <div>
             <span className="mono-label">Current Standing</span>
@@ -93,7 +94,7 @@ export const ProfilePage: React.FC = () => {
             <p style={{ margin: "0 0 0.65rem", fontSize: "0.92rem", color: "var(--text-body)" }}>
               <strong>{state.xp} XP</strong> &mdash; {100 - levelProgressPct} XP until Level {level + 1}
             </p>
-            <div className="progress-track" style={{ width: "100%", height: "7px" }}>
+            <div className="progress-track">
               <div className="progress-fill" style={{ width: `${levelProgressPct}%` }} />
             </div>
             <div className="action-row" style={{ marginTop: "1rem" }}>
@@ -109,7 +110,7 @@ export const ProfilePage: React.FC = () => {
       </section>
 
       <div className="section-bar">
-        <h2>Credentials &amp; Badges</h2>
+        <h2>Geometric Achievement Medals</h2>
         <span className="mono-label">
           {state.badges.length} of {badges.length} Unlocked
         </span>
@@ -119,13 +120,18 @@ export const ProfilePage: React.FC = () => {
         {badges.map((badge) => {
           const unlocked = state.badges.includes(badge.id);
           return (
-            <article key={badge.id} className="flat-card" style={{ opacity: unlocked ? 1 : 0.65 }}>
+            <article key={badge.id} className="flat-card" style={{ opacity: unlocked ? 1 : 0.72 }}>
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span className={`tag ${unlocked ? "tag-green" : ""}`}>
-                    {unlocked ? "Earned" : "Locked"}
-                  </span>
-                  <span className="mono-label">+{badge.xpBonus} XP</span>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
+                  <BadgeMedal badgeId={badge.id} unlocked={unlocked} />
+                  <div style={{ textAlign: "right" }}>
+                    <span className={`tag ${unlocked ? "tag-green" : ""}`}>
+                      {unlocked ? "Unlocked" : "Locked"}
+                    </span>
+                    <div className="mono-label" style={{ marginTop: "0.3rem" }}>
+                      +{badge.xpBonus} XP
+                    </div>
+                  </div>
                 </div>
                 <h3>{badge.title}</h3>
                 <p>{badge.description}</p>
@@ -152,7 +158,7 @@ export const ProfilePage: React.FC = () => {
           {savedTools.map((tool) => (
             <article key={tool.id} className="flat-card">
               <div>
-                <span className="tag">{tool.category}</span>
+                <span className="tag tag-theme">{tool.category}</span>
                 <h3>{tool.name}</h3>
                 <p style={{ marginBottom: 0 }}>{tool.bestFor}</p>
               </div>

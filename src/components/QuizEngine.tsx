@@ -23,6 +23,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   const { state, completeModule } = useProgress();
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [justPassed, setJustPassed] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string>("");
 
   const alreadyMastered = state.completedModules.includes(moduleId);
@@ -37,6 +38,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     const unanswered = questions.filter((q) => answers[q.id] === undefined).length;
     if (unanswered > 0) {
       setSubmitted(true);
+      setJustPassed(false);
       setStatusMessage(`Answer all ${questions.length} items before grading (${unanswered} remaining).`);
       return;
     }
@@ -50,14 +52,16 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
     if (correctCount >= passing) {
       const firstTime = completeModule(moduleId, badgeId, 100);
+      setJustPassed(true);
       setStatusMessage(
         firstTime
-          ? `Result: ${correctCount}/${questions.length}. Module mastered (+100 XP & badge unlocked).`
-          : `Result: ${correctCount}/${questions.length}. Mastery confirmed (XP previously claimed).`
+          ? `Result: ${correctCount}/${questions.length}. Module mastered (+100 XP & credential unlocked).`
+          : `Result: ${correctCount}/${questions.length}. Mastery confirmed (XP already recorded).`
       );
     } else {
+      setJustPassed(false);
       setStatusMessage(
-        `Result: ${correctCount}/${questions.length}. Reach at least ${passing}/${questions.length} to unlock this module badge.`
+        `Result: ${correctCount}/${questions.length}. Reach at least ${passing}/${questions.length} to earn the mastery stamp.`
       );
     }
   };
@@ -65,6 +69,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   const handleReset = () => {
     setAnswers({});
     setSubmitted(false);
+    setJustPassed(false);
     setStatusMessage("");
   };
 
@@ -72,7 +77,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     <section className="quiz-wrapper" aria-labelledby={`quiz-heading-${moduleId}`}>
       <div className="lab-header">
         <div>
-          <span className="mono-label">Assessment // 5 Questions (80% to Pass)</span>
+          <span className="mono-label mono-label-accent">Assessment // 5 Questions (80% to Pass)</span>
           <h2 id={`quiz-heading-${moduleId}`}>{title}</h2>
         </div>
         {alreadyMastered && <span className="tag tag-green">Mastered (+100 XP)</span>}
@@ -127,15 +132,44 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           )}
         </div>
 
-        {statusMessage && (
-          <div
-            role="status"
-            aria-live="polite"
-            className={`banner ${statusMessage.includes("mastered") || statusMessage.includes("confirmed") ? "banner-success" : ""}`}
-            style={{ marginTop: "1.1rem", marginBottom: 0 }}
-          >
-            {statusMessage}
+        {justPassed ? (
+          <div className="mastery-stamp-card" role="status" aria-live="polite">
+            <svg
+              width="74"
+              height="74"
+              viewBox="0 0 74 74"
+              className="mastery-stamp-svg"
+              aria-hidden="true"
+            >
+              <rect x="4" y="4" width="66" height="66" fill="none" stroke="#18533f" strokeWidth="3" />
+              <rect x="9" y="9" width="56" height="56" fill="none" stroke="#18533f" strokeWidth="1" strokeDasharray="3 2" />
+              <text x="37" y="33" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="10" fontWeight="700" fill="#18533f">
+                VERIFIED
+              </text>
+              <text x="37" y="49" textAnchor="middle" fontFamily="Newsreader, Georgia, serif" fontSize="15" fontWeight="600" fill="#18533f">
+                +100 XP
+              </text>
+            </svg>
+            <div>
+              <span className="mono-label" style={{ color: "var(--accent-pine)" }}>
+                Credential Stamped to Local Record
+              </span>
+              <div style={{ fontWeight: 600, color: "var(--accent-pine)", marginTop: "0.2rem" }}>
+                {statusMessage}
+              </div>
+            </div>
           </div>
+        ) : (
+          statusMessage && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="banner"
+              style={{ marginTop: "1.1rem", marginBottom: 0 }}
+            >
+              {statusMessage}
+            </div>
+          )
         )}
       </form>
     </section>
