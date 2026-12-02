@@ -25,6 +25,7 @@ export interface AccessibilityPrefs {
   largeText: boolean;
   highContrast: boolean;
   reduceMotion: boolean;
+  dyslexiaFont: boolean;
 }
 
 interface AuthContextValue {
@@ -61,7 +62,6 @@ function generateUniqueId(prefix: string): string {
     .toUpperCase()}`;
 }
 
-/** Lightweight local-only check tag (NOT cryptographic account security) */
 function localPasscodeTag(input: string): string {
   let hash = 5381;
   for (let i = 0; i < input.length; i++) {
@@ -99,13 +99,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [tickets, setTickets] = useState<ContactTicket[]>(() =>
     readJson<ContactTicket[]>(TICKETS_KEY, [])
   );
-  const [prefs, setPrefs] = useState<AccessibilityPrefs>(() =>
-    readJson<AccessibilityPrefs>(PREFS_KEY, {
-      largeText: false,
-      highContrast: false,
-      reduceMotion: false
-    })
-  );
+  const [prefs, setPrefs] = useState<AccessibilityPrefs>(() => ({
+    largeText: false,
+    highContrast: false,
+    reduceMotion: false,
+    dyslexiaFont: false,
+    ...readJson<Partial<AccessibilityPrefs>>(PREFS_KEY, {})
+  }));
 
   const user = accounts.find((a) => a.id === sessionId) ?? null;
 
@@ -114,6 +114,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     html.classList.toggle("a11y-large-text", prefs.largeText);
     html.classList.toggle("a11y-high-contrast", prefs.highContrast);
     html.classList.toggle("a11y-reduce-motion", prefs.reduceMotion);
+    html.classList.toggle("a11y-dyslexia-font", prefs.dyslexiaFont);
     writeJson(PREFS_KEY, prefs);
   }, [prefs]);
 

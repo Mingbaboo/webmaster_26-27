@@ -6,6 +6,7 @@ import { useToast } from "../context/ToastContext";
 import { AuthModal } from "./AuthModal";
 import { ContactModal } from "./ContactModal";
 import { CommandPalette } from "./CommandPalette";
+import { ReadAloudButton } from "./ReadAloudButton";
 import type { ModuleId, PageId } from "../types/schema";
 
 interface LayoutProps {
@@ -25,7 +26,7 @@ const NAV_ITEMS: { id: PageId; href: string; label: string }[] = [
 const MODULE_ORDER: ModuleId[] = ["concepts", "tools", "ethics"];
 
 export const Layout: React.FC<LayoutProps> = ({ currentPage, children }) => {
-  const { state, level, loadJudgeDemo } = useProgress();
+  const { state, level, levelTitle, loadJudgeDemo } = useProgress();
   const { user, prefs, updatePrefs } = useAuth();
   const { pushToast } = useToast();
 
@@ -75,7 +76,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPage, children }) => {
             <span>High School AI Literacy Portal &bull; Grades 9&ndash;12</span>
             <div className="header-meter-wrap">
               <span>
-                Level {level} &bull; {state.xp} XP &bull; {completedCount}/3 Modules
+                Lvl {level} {levelTitle} &bull; {state.xp} XP &bull; {completedCount}/3 Modules
               </span>
               <div className="segment-meter" aria-hidden="true">
                 {MODULE_ORDER.map((mod) => (
@@ -114,6 +115,8 @@ export const Layout: React.FC<LayoutProps> = ({ currentPage, children }) => {
           </nav>
 
           <div className="nav-utilities">
+            <ReadAloudButton />
+
             <button
               type="button"
               className="util-btn"
@@ -149,6 +152,14 @@ export const Layout: React.FC<LayoutProps> = ({ currentPage, children }) => {
                       onChange={(e) => updatePrefs({ largeText: e.target.checked })}
                     />
                     <span>Larger text (112%)</span>
+                  </label>
+                  <label className="a11y-toggle">
+                    <input
+                      type="checkbox"
+                      checked={prefs.dyslexiaFont}
+                      onChange={(e) => updatePrefs({ dyslexiaFont: e.target.checked })}
+                    />
+                    <span>Dyslexia-friendly spacing</span>
                   </label>
                   <label className="a11y-toggle">
                     <input
@@ -235,7 +246,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPage, children }) => {
               <li><a href="./concepts.html">Module 1: AI Concepts &amp; Labs</a></li>
               <li><a href="./tools.html">Module 2: Prompting &amp; Tools</a></li>
               <li><a href="./ethics.html">Module 3: Ethics &amp; Citations</a></li>
-              <li><a href="./profile.html">Progress &amp; Study Certificate</a></li>
+              <li><a href="./profile.html">Progress, Certificate &amp; Educator Hub</a></li>
               <li><a href="./references.html">References &amp; Standards</a></li>
             </ul>
           </div>

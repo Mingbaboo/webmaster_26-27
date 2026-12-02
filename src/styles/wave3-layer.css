@@ -1,0 +1,127 @@
+/* =========================================================
+   WAVE 3: VIEW TRANSITIONS, DYSLEXIA MODE, BADGE MOTION,
+   DISCLOSURE BUILDER & EDUCATOR TOOLKIT
+   ========================================================= */
+
+/* Smooth Cross-Document MPA Transitions (Chromium & supported browsers; zero harm elsewhere) */
+@view-transition {
+  navigation: auto;
+}
+
+/* Dyslexia-Friendly Reading Mode */
+html.a11y-dyslexia-font body,
+html.a11y-dyslexia-font h1,
+html.a11y-dyslexia-font h2,
+html.a11y-dyslexia-font h3,
+html.a11y-dyslexia-font p,
+html.a11y-dyslexia-font li {
+  font-family: "Verdana", "Atkinson Hyperlegible", "Plus Jakarta Sans", sans-serif !important;
+  letter-spacing: 0.035em;
+  word-spacing: 0.14em;
+  line-height: 1.78;
+}
+
+/* Subtle Badge Unlock Pulse (Strictly disabled when reduce-motion is enabled) */
+@keyframes medalPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.medal-unlocked-card {
+  border-color: var(--theme-accent);
+}
+
+.medal-unlocked-card:hover svg {
+  animation: medalPop 0.45s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .medal-unlocked-card:hover svg {
+    animation: none !important;
+  }
+}
+
+/* Recommended Next Banner */
+.recommended-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.35rem 1.55rem;
+  margin-bottom: 1.75rem;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--text-ink);
+  border-left: 6px solid var(--theme-highlight);
+  border-radius: 8px;
+}
+
+.recommended-card h2 {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  margin: 0.25rem 0 0.35rem;
+}
+
+/* Disclosure Builder & WA OSPI Callout */
+.disclosure-form-box,
+.disclosure-preview-box {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-ui);
+  border-radius: 8px;
+  padding: 1.35rem;
+}
+
+.disclosure-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.disclosure-check input {
+  margin-top: 3px;
+}
+
+.disclosure-output {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  background: var(--bg-paper);
+  border: 1.5px dashed var(--theme-accent);
+  border-radius: 6px;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--text-ink);
+}
+
+.ospi-callout {
+  background: var(--theme-soft);
+  border: 1.5px solid var(--theme-accent);
+  border-radius: 8px;
+  padding: 1.25rem 1.35rem;
+}
+
+/* Educator Toolkit & JSON Transfer */
+.educator-panel {
+  margin-top: 2rem;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--text-ink);
+  border-radius: 8px;
+  padding: 1.65rem;
+}
+
+.student-import-preview {
+  margin-top: 1rem;
+  padding: 1.15rem;
+  background: var(--bg-paper);
+  border: 1.5px solid var(--theme-accent);
+  border-radius: 6px;
+}
+
+@media (max-width: 720px) {
+  .util-hide-sm {
+    display: none;
+  }
+}

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Check, ChevronLeft, ChevronRight, RotateCw, Shuffle } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, RefreshCw, RotateCw, Shuffle } from "lucide-react";
 import { useProgress } from "../context/ProgressContext";
 import { useToast } from "../context/ToastContext";
 
@@ -71,51 +71,62 @@ const DECK: StudyCard[] = [
 ];
 
 export const FlashcardDeck: React.FC = () => {
-  const { completeLab } = useProgress();
+  const { state, completeLab, setFlashcardStatus } = useProgress();
   const { pushToast } = useToast();
 
-  const [cards, setCards] = useState<StudyCard[]>(DECK);
+  const [queue, setQueue] = useState<StudyCard[]>(DECK);
   const [index, setIndex] = useState<number>(0);
   const [flipped, setFlipped] = useState<boolean>(false);
-  const [knownIds, setKnownIds] = useState<string[]>([]);
 
-  const card = cards[index];
-  const isKnown = knownIds.includes(card.id);
+  const card = queue[index] ?? queue[0];
+  const cardStatus = state.flashcards[card.id];
+  const knownCount = DECK.filter((c) => state.flashcards[c.id] === "known").length;
+  const reviewCount = DECK.filter((c) => state.flashcards[c.id] === "review").length;
 
   const nextCard = () => {
     setFlipped(false);
-    setIndex((i) => (i + 1) % cards.length);
+    setIndex((i) => (i + 1) % queue.length);
   };
 
   const prevCard = () => {
     setFlipped(false);
-    setIndex((i) => (i - 1 + cards.length) % cards.length);
+    setIndex((i) => (i - 1 + queue.length) % queue.length);
   };
 
   const handleMarkKnown = () => {
-    const updated = isKnown
-      ? knownIds.filter((id) => id !== card.id)
-      : [...knownIds, card.id];
-    setKnownIds(updated);
+    setFlashcardStatus(card.id, "known");
+    const nextKnownCount =
+      cardStatus === "known" ? knownCount : knownCount + 1;
 
-    if (updated.length >= 4) {
+    if (nextKnownCount >= 4) {
       const first = completeLab("flashcard-drill", "sandbox-scientist", 25);
       if (first) {
         pushToast("Study Streak (+25 XP)", "Mastered 4+ AI Literacy flashcards!", "xp");
       }
     }
-    if (!isKnown) {
-      window.setTimeout(nextCard, 180);
-    }
+    window.setTimeout(nextCard, 180);
+  };
+
+  /** Simple spaced repetition: re-insert missed card 2 positions ahead */
+  const handleNeedReview = () => {
+    setFlashcardStatus(card.id, "review");
+    setQueue((prev) => {
+      const next = [...prev];
+      const insertAt = Math.min(next.length, index + 3);
+      next.splice(insertAt, 0, card);
+      return next.slice(0, 16);
+    });
+    pushToast("Re-queued for spaced review", `"${card.term}" will return in 2 cards.`, "info");
+    window.setTimeout(nextCard, 160);
   };
 
   const handleShuffle = () => {
-    const copy = [...cards];
+    const copy = [...DECK];
     for (let i = copy.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
-    setCards(copy);
+    setQueue(copy);
     setIndex(0);
     setFlipped(false);
   };
@@ -132,7 +143,8 @@ export const FlashcardDeck: React.FC = () => {
       <div className="editorial-section-head">
         <div>
           <span className="kicker">
-            Active Recall Drill &bull; {knownIds.length} of {cards.length} Mastered
+            Spaced-Repetition Drill &bull; {knownCount}/{DECK.length} Known
+            {reviewCount > 0 ? ` • ${reviewCount} In Review` : ""}
           </span>
           <h2 id="flashcard-heading">2-Minute AI Vocabulary Flashcards</h2>
         </div>
@@ -151,7 +163,8 @@ export const FlashcardDeck: React.FC = () => {
               <div className="fc-top-row">
                 <span className="tag tag-theme">{card.module}</span>
                 <span className="fc-counter">
-                  {index + 1} / {cards.length}
+                  Card {index + 1} of {queue.length}
+                  {cardStatus === "known" ? " • Known" : cardStatus === "review" ? " • Review" : ""}
                 </span>
               </div>
               <div className="fc-term">{card.term}</div>
@@ -192,20 +205,25 @@ export const FlashcardDeck: React.FC = () => {
               </button>
             </div>
 
-            <button
-              type="button"
-              className={`btn btn-sm ${isKnown ? "btn-forest" : "btn-primary"}`}
-              onClick={handleMarkKnown}
-            >
-              <Check size={15} aria-hidden="true" />
-              {isKnown ? "Marked Known" : "I Know This"}
-            </button>
+            <div className="action-row">
+              <button type="button" className="btn btn-secondary btn-sm" onClick={handleNeedReview}>
+                <RefreshCw size={14} aria-hidden="true" /> Review Again
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${cardStatus === "known" ? "btn-forest" : "btn-primary"}`}
+                onClick={handleMarkKnown}
+              >
+                <Check size={15} aria-hidden="true" />
+                {cardStatus === "known" ? "Known (Saved)" : "I Know This"}
+              </button>
+            </div>
           </div>
 
           <div className="progress-track" style={{ marginTop: "0.9rem" }}>
             <div
               className="progress-fill"
-              style={{ width: `${Math.round((knownIds.length / cards.length) * 100)}%` }}
+              style={{ width: `${Math.round((knownCount / DECK.length) * 100)}%` }}
             />
           </div>
         </div>

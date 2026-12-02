@@ -8,6 +8,7 @@ import { GlossaryText } from "../components/GlossaryText";
 import { InlineMicroCheck } from "../components/InlineMicroCheck";
 import { HallucinationSpotter } from "../components/simulations/HallucinationSpotter";
 import { BiasDatasetLab } from "../components/simulations/BiasDatasetLab";
+import { EthicsDisclosureLab } from "../components/simulations/EthicsDisclosureLab";
 import { EthicsLab } from "../components/simulations/EthicsLab";
 import { VideoTheater } from "../components/VideoTheater";
 import { QuizEngine } from "../components/QuizEngine";
@@ -34,6 +35,13 @@ export const EthicsPage: React.FC = () => {
     },
     { id: "video", label: "Fighting Bias (TED Talk)", kind: "video", duration: "9 min" },
     {
+      id: "disclosure-lab",
+      label: "AI Disclosure & WA OSPI",
+      kind: "lab",
+      duration: "Statement Builder",
+      completed: state.completedLabs.includes("disclosure-builder")
+    },
+    {
       id: "lab",
       label: "Policy Cases & MLA Builder",
       kind: "lab",
@@ -59,7 +67,7 @@ export const EthicsPage: React.FC = () => {
         <span className="mono-label mono-label-accent">Module 03 &bull; Integrity &amp; Governance</span>
         <h1>Academic Integrity, Data Privacy &amp; Bias</h1>
         <p className="page-lead">
-          Catch hidden AI fabrications with a red pen, test how skewed training sets break fairness behind high aggregate accuracy, and cite AI tools cleanly in MLA 9th edition.
+          Catch hidden AI fabrications with a red pen, test how skewed training sets break fairness behind high aggregate accuracy, build an assignment disclosure statement aligned with Washington OSPI&rsquo;s Human&ndash;AI&ndash;Human guidance, and cite AI tools cleanly in MLA 9th edition.
         </p>
       </header>
 
@@ -124,6 +132,12 @@ export const EthicsPage: React.FC = () => {
           </div>
         </Reveal>
       </div>
+
+      <Reveal>
+        <div id="disclosure-lab" className="anchor-offset">
+          <EthicsDisclosureLab />
+        </div>
+      </Reveal>
 
       <Reveal>
         <div id="lab" className="anchor-offset">
