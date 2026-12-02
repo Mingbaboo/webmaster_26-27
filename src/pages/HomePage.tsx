@@ -3,12 +3,13 @@ import { ArrowRight, CheckCircle2, HelpCircle } from "lucide-react";
 import { useProgress } from "../context/ProgressContext";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { CourseRailLayout, type RailSection } from "../components/CourseRail";
 import { InteractiveHeroToy } from "../components/InteractiveHeroToy";
 import { StickyScrollyGuide } from "../components/StickyScrollyGuide";
 import { EditorialGallery } from "../components/EditorialGallery";
 import { FlashcardDeck } from "../components/FlashcardDeck";
 import { AnimatedNumber, Reveal } from "../components/Reveal";
-import type { ModuleId } from "../types/schema";
+import type { GradeTrack, ModuleId, SubjectTrack } from "../types/schema";
 
 const MODULES: {
   num: string;
@@ -28,7 +29,7 @@ const MODULES: {
     title: "Inside Neural Nets, Vision & Language Models",
     description:
       "Train a single neuron with live calculus, run real 3×3 computer-vision edge filters on your own photos, watch attention arcs connect words, and tune Softmax temperature.",
-    deliverable: "4 Live Labs + 3 Visual Lectures + Quiz",
+    deliverable: "5 Live Labs + 3 Visual Lectures + Quiz",
     href: "./concepts.html"
   },
   {
@@ -91,7 +92,7 @@ const MYTH_ITEMS: MythItem[] = [
 ];
 
 export const HomePage: React.FC = () => {
-  const { state, level, loadJudgeDemo } = useProgress();
+  const { state, level, totalCoreLabsCount, loadJudgeDemo, setTrack } = useProgress();
   const { user } = useAuth();
   const { pushToast } = useToast();
 
@@ -99,6 +100,48 @@ export const HomePage: React.FC = () => {
   const [mythPick, setMythPick] = useState<"Myth" | "Fact" | null>(null);
 
   const myth = MYTH_ITEMS[mythIdx];
+
+  const overviewSections: RailSection[] = [
+    {
+      id: "overview-hero",
+      label: "Live BPE Tokenizer Toy",
+      kind: "lab",
+      duration: "Interactive",
+      completed: state.completedLabs.includes("hero-tokenizer")
+    },
+    {
+      id: "overview-scrolly",
+      label: "0.4s Prompt Walkthrough",
+      kind: "reading",
+      duration: "4 Visual Steps"
+    },
+    {
+      id: "overview-modules",
+      label: "3 Learning Modules",
+      kind: "reading",
+      duration: `${state.completedModules.length}/3 Mastered`,
+      completed: state.completedModules.length === 3
+    },
+    {
+      id: "overview-gallery",
+      label: "AI in Science & Society",
+      kind: "reading",
+      duration: "4 Field Plates"
+    },
+    {
+      id: "overview-flashcards",
+      label: "3D Vocabulary Flashcards",
+      kind: "lab",
+      duration: "8 Term Cards",
+      completed: state.completedLabs.includes("flashcard-drill")
+    },
+    {
+      id: "overview-myth",
+      label: "Myth or Fact Gut Check",
+      kind: "quiz",
+      duration: "3 Statements"
+    }
+  ];
 
   const handleQuickTour = () => {
     loadJudgeDemo();
@@ -110,9 +153,12 @@ export const HomePage: React.FC = () => {
   };
 
   return (
-    <>
-      {/* Open Editorial Hero + Playable Tokenizer Toy */}
-      <section className="open-hero" aria-labelledby="hero-heading">
+    <CourseRailLayout
+      moduleLabel="Overview • Field Guide"
+      moduleTitle="ScholarStack Tour & Modules"
+      sections={overviewSections}
+    >
+      <section id="overview-hero" className="open-hero anchor-offset" aria-labelledby="hero-heading">
         <div>
           <span className="kicker">
             {user ? `Welcome back, ${user.name}` : "Interactive AI Field Guide • High School Edition"}
@@ -136,25 +182,66 @@ export const HomePage: React.FC = () => {
 
           <div className="hero-micro-stats">
             <span>
-              <strong>Level <AnimatedNumber value={level} /></strong> ({state.xp} XP)
+              <strong>
+                Level <AnimatedNumber value={level} />
+              </strong>{" "}
+              ({state.xp} XP)
             </span>
             <span>
               <strong>{state.completedModules.length}/3</strong> Modules Mastered
             </span>
             <span>
-              <strong>9</strong> Interactive Browser Labs
+              <strong>{totalCoreLabsCount}</strong> Interactive Browser Labs
             </span>
+          </div>
+
+          <div className="grid-2" style={{ gap: "0.75rem", marginTop: "1rem" }}>
+            <div>
+              <label htmlFor="home-grade" className="field-label">
+                Grade Track
+              </label>
+              <select
+                id="home-grade"
+                value={state.track.grade}
+                onChange={(e) => {
+                  setTrack(e.target.value as GradeTrack, state.track.subject);
+                  pushToast("Grade track updated", "Saved to your active profile.", "info");
+                }}
+              >
+                <option value="all">All Grades (9&ndash;12)</option>
+                <option value="9-10">Grades 9&ndash;10 (Foundational)</option>
+                <option value="11-12">Grades 11&ndash;12 (AP &amp; Research)</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="home-subject" className="field-label">
+                Subject Focus
+              </label>
+              <select
+                id="home-subject"
+                value={state.track.subject}
+                onChange={(e) => {
+                  setTrack(state.track.grade, e.target.value as SubjectTrack);
+                  pushToast("Subject focus updated", "Saved to your active profile.", "info");
+                }}
+              >
+                <option value="general">General Study Skills</option>
+                <option value="stem">STEM &amp; Programming</option>
+                <option value="humanities">Writing &amp; Humanities</option>
+              </select>
+            </div>
           </div>
         </div>
 
         <InteractiveHeroToy />
       </section>
 
-      {/* The Pudding-Style Sticky Scrollytelling Walkthrough */}
-      <StickyScrollyGuide />
+      <div id="overview-scrolly" className="anchor-offset">
+        <StickyScrollyGuide />
+      </div>
 
-      {/* 3 Subject-Colored Learning Modules */}
-      <div className="section-bar">
+      <div id="overview-modules" className="section-bar anchor-offset">
         <h2>Jump Into a Module</h2>
         <span className="mono-label">Zero Login Walls &bull; Progress Saved Locally</span>
       </div>
@@ -195,16 +282,23 @@ export const HomePage: React.FC = () => {
         })}
       </section>
 
-      {/* Real-World AI Visual Gallery Band */}
-      <EditorialGallery />
+      <div id="overview-gallery" className="anchor-offset">
+        <EditorialGallery />
+      </div>
 
-      {/* 3D Flip Flashcards + Quick Myth-Buster */}
       <Reveal>
-        <FlashcardDeck />
+        <div id="overview-flashcards" className="anchor-offset">
+          <FlashcardDeck />
+        </div>
       </Reveal>
 
       <Reveal delayMs={50}>
-        <section className="myth-card" style={{ marginTop: "2.5rem" }} aria-labelledby="myth-heading">
+        <section
+          id="overview-myth"
+          className="myth-card anchor-offset"
+          style={{ marginTop: "2.5rem" }}
+          aria-labelledby="myth-heading"
+        >
           <div className="lab-header" style={{ marginBottom: "1rem", paddingBottom: "0.75rem" }}>
             <div>
               <span className="kicker">
@@ -284,6 +378,6 @@ export const HomePage: React.FC = () => {
           )}
         </section>
       </Reveal>
-    </>
+    </CourseRailLayout>
   );
 };

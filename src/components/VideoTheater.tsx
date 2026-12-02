@@ -55,13 +55,12 @@ export const VideoTheater: React.FC<VideoTheaterProps> = ({ lesson, lessons }) =
       </div>
 
       {playlist.length > 1 && (
-        <div className="video-playlist-strip" role="tablist" aria-label="Choose Video Lesson">
+        <div className="video-playlist-strip" role="group" aria-label="Choose Video Lesson">
           {playlist.map((vid, idx) => (
             <button
               key={vid.id}
               type="button"
-              role="tab"
-              aria-selected={idx === activeIdx}
+              aria-pressed={idx === activeIdx}
               className={`playlist-card ${idx === activeIdx ? "active" : ""}`}
               onClick={() => handleSelectLesson(idx)}
             >
@@ -78,7 +77,9 @@ export const VideoTheater: React.FC<VideoTheaterProps> = ({ lesson, lessons }) =
                 )}
               </div>
               <div className="playlist-meta">
-                <span className="playlist-num">Lesson 0{idx + 1} &bull; {vid.duration}</span>
+                <span className="playlist-num">
+                  Lesson 0{idx + 1} &bull; {vid.duration}
+                </span>
                 <strong>{vid.title}</strong>
               </div>
             </button>
@@ -118,7 +119,9 @@ export const VideoTheater: React.FC<VideoTheaterProps> = ({ lesson, lessons }) =
                   <Play size={26} fill="currentColor" />
                 </span>
                 <div>
-                  <span className="poster-badge">Click to stream (privacy-enhanced embed)</span>
+                  <span className="poster-badge">
+                    Click to load YouTube player (youtube-nocookie.com)
+                  </span>
                   <h3>{active.title}</h3>
                   <p>{active.summary}</p>
                 </div>

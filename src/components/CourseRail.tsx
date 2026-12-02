@@ -37,11 +37,14 @@ export const CourseRailLayout: React.FC<CourseRailLayoutProps> = ({
   const [visitedIds, setVisitedIds] = useState<string[]>(sections[0] ? [sections[0].id] : []);
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
+  const sectionIdsKey = sections.map((s) => s.id).join("|");
 
-    const elements = sections
-      .map((s) => document.getElementById(s.id))
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined" || !sectionIdsKey) return;
+
+    const elements = sectionIdsKey
+      .split("|")
+      .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
 
     if (elements.length === 0) return;
@@ -61,7 +64,7 @@ export const CourseRailLayout: React.FC<CourseRailLayoutProps> = ({
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [sections]);
+  }, [sectionIdsKey]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -94,7 +97,6 @@ export const CourseRailLayout: React.FC<CourseRailLayoutProps> = ({
 
   return (
     <div className="course-layout-full">
-      {/* Slim Left-Edge Bookmark Tab (High on screen, sits in left margin) */}
       <button
         type="button"
         className={`track-fab no-print ${isOpen ? "is-hidden" : ""}`}
@@ -109,7 +111,6 @@ export const CourseRailLayout: React.FC<CourseRailLayoutProps> = ({
         <span className="track-tab-pct">{pct}%</span>
       </button>
 
-      {/* Dimmed Backdrop when Drawer is Open */}
       {isOpen && (
         <div
           className="track-drawer-backdrop no-print"
@@ -118,7 +119,6 @@ export const CourseRailLayout: React.FC<CourseRailLayoutProps> = ({
         />
       )}
 
-      {/* Slide-Out Track Drawer */}
       <aside
         id="course-track-drawer"
         className={`track-drawer no-print ${isOpen ? "is-open" : ""}`}

@@ -58,7 +58,6 @@ function drawSampleScene(ctx: CanvasRenderingContext2D, scene: SceneKey, w: numb
   ctx.clearRect(0, 0, w, h);
 
   if (scene === "campus") {
-    // Architectural sunset over bridge & observatory
     const sky = ctx.createLinearGradient(0, 0, 0, h * 0.68);
     sky.addColorStop(0, "#103c42");
     sky.addColorStop(0.55, "#2b7a78");
@@ -66,13 +65,11 @@ function drawSampleScene(ctx: CanvasRenderingContext2D, scene: SceneKey, w: numb
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    // Sun disk
     ctx.fillStyle = "#fff3d1";
     ctx.beginPath();
     ctx.arc(w * 0.72, h * 0.3, 28, 0, Math.PI * 2);
     ctx.fill();
 
-    // Distant ridges
     ctx.fillStyle = "#194a4d";
     ctx.beginPath();
     ctx.moveTo(0, h * 0.64);
@@ -85,18 +82,15 @@ function drawSampleScene(ctx: CanvasRenderingContext2D, scene: SceneKey, w: numb
     ctx.closePath();
     ctx.fill();
 
-    // Water band
     ctx.fillStyle = "#0e2f36";
     ctx.fillRect(0, h * 0.66, w, h * 0.34);
 
-    // Geometric observatory & bridge silhouettes (great crisp edges for CNN filters!)
     ctx.fillStyle = "#091b20";
     ctx.fillRect(28, h * 0.44, 54, h * 0.24);
     ctx.beginPath();
     ctx.arc(55, h * 0.44, 24, Math.PI, 0);
     ctx.fill();
 
-    // Illuminated windows
     ctx.fillStyle = "#ffd166";
     for (let r = 0; r < 3; r++) {
       for (let c = 0; c < 3; c++) {
@@ -104,7 +98,6 @@ function drawSampleScene(ctx: CanvasRenderingContext2D, scene: SceneKey, w: numb
       }
     }
 
-    // Suspension bridge deck + cables
     ctx.strokeStyle = "#f7f5ef";
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -128,7 +121,6 @@ function drawSampleScene(ctx: CanvasRenderingContext2D, scene: SceneKey, w: numb
     ctx.quadraticCurveTo(295, h * 0.56, w, h * 0.66);
     ctx.stroke();
   } else if (scene === "cells") {
-    // Microscope plant cell / chloroplast cross-section
     ctx.fillStyle = "#e8f3ee";
     ctx.fillRect(0, 0, w, h);
 
@@ -149,13 +141,11 @@ function drawSampleScene(ctx: CanvasRenderingContext2D, scene: SceneKey, w: numb
       ctx.fill();
       ctx.stroke();
 
-      // Nucleus
       ctx.fillStyle = "#b84a39";
       ctx.beginPath();
       ctx.arc(c.x - 8, c.y - 6, c.r * 0.28, 0, Math.PI * 2);
       ctx.fill();
 
-      // Chloroplasts
       ctx.fillStyle = c.col;
       for (let i = 0; i < 5; i++) {
         const ang = i * 1.25;
@@ -173,13 +163,11 @@ function drawSampleScene(ctx: CanvasRenderingContext2D, scene: SceneKey, w: numb
       }
     });
   } else {
-    // High-contrast road / stop sign / crosswalk scene (autonomous driving vision)
     ctx.fillStyle = "#d9ebf2";
     ctx.fillRect(0, 0, w, h * 0.52);
     ctx.fillStyle = "#344247";
     ctx.fillRect(0, h * 0.52, w, h * 0.48);
 
-    // Road perspective lane lines
     ctx.fillStyle = "#f4f1e8";
     ctx.beginPath();
     ctx.moveTo(130, h * 0.52);
@@ -193,7 +181,6 @@ function drawSampleScene(ctx: CanvasRenderingContext2D, scene: SceneKey, w: numb
     ctx.fillRect(156, h * 0.56, 8, 22);
     ctx.fillRect(154, h * 0.72, 12, 34);
 
-    // Octagon STOP sign
     const cx = 248;
     const cy = 78;
     const r = 36;
@@ -205,7 +192,7 @@ function drawSampleScene(ctx: CanvasRenderingContext2D, scene: SceneKey, w: numb
     ctx.lineWidth = 4;
     ctx.beginPath();
     for (let i = 0; i < 8; i++) {
-      const a = (Math.PI / 8) + (i * Math.PI) / 4;
+      const a = Math.PI / 8 + (i * Math.PI) / 4;
       const px = cx + r * Math.cos(a);
       const py = cy + r * Math.sin(a);
       if (i === 0) ctx.moveTo(px, py);
@@ -234,7 +221,14 @@ export const VisionKernelLab: React.FC = () => {
   const [hasUpload, setHasUpload] = useState<boolean>(false);
   const [preset, setPreset] = useState<KernelPresetKey>("edge");
   const [kernel, setKernel] = useState<number[]>(KERNEL_PRESETS.edge.matrix);
-  const [hoverInfo, setHoverInfo] = useState<{ x: number; y: number; r: number; g: number; b: number; out: number } | null>(null);
+  const [hoverInfo, setHoverInfo] = useState<{
+    x: number;
+    y: number;
+    r: number;
+    g: number;
+    b: number;
+    out: number;
+  } | null>(null);
 
   const W = 320;
   const H = 220;
@@ -322,33 +316,71 @@ export const VisionKernelLab: React.FC = () => {
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      pushToast("Unsupported file", "Choose a JPG, PNG, WebP, or GIF image.", "warn");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      pushToast("File too large", "Please pick an image under 8 MB.", "warn");
+      return;
+    }
+
     const reader = new FileReader();
+    reader.onerror = () => {
+      pushToast("Read failed", "Could not read that image file from disk.", "warn");
+    };
     reader.onload = () => {
       const img = new Image();
+      img.onerror = () => {
+        pushToast(
+          "Could not decode image",
+          "Your browser could not decode this format (such as HEIC). Try JPG or PNG.",
+          "warn"
+        );
+      };
       img.onload = () => {
         uploadedImgRef.current = img;
         setHasUpload(true);
-        pushToast("Photo loaded locally", "Processed entirely inside your browser canvas—nothing leaves your device.", "success");
+        pushToast(
+          "Photo loaded locally",
+          "Processed inside your browser canvas—nothing leaves your device.",
+          "success"
+        );
       };
       img.src = String(reader.result);
     };
     reader.readAsDataURL(file);
   };
 
-  const handleCanvasHover = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const inspectPixelAt = (x: number, y: number) => {
     const canvas = outCanvasRef.current;
     const src = srcCanvasRef.current;
     if (!canvas || !src) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = Math.max(0, Math.min(W - 1, Math.floor(((e.clientX - rect.left) / rect.width) * W)));
-    const y = Math.max(0, Math.min(H - 1, Math.floor(((e.clientY - rect.top) / rect.height) * H)));
     const sCtx = src.getContext("2d", { willReadFrequently: true });
     const oCtx = canvas.getContext("2d", { willReadFrequently: true });
     if (!sCtx || !oCtx) return;
     const sp = sCtx.getImageData(x, y, 1, 1).data;
     const op = oCtx.getImageData(x, y, 1, 1).data;
-    setHoverInfo({ x, y, r: sp[0], g: sp[1], b: sp[2], out: Math.round((op[0] + op[1] + op[2]) / 3) });
+    setHoverInfo({
+      x,
+      y,
+      r: sp[0],
+      g: sp[1],
+      b: sp[2],
+      out: Math.round((op[0] + op[1] + op[2]) / 3)
+    });
+  };
+
+  const handleCanvasHover = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const canvas = outCanvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.max(0, Math.min(W - 1, Math.floor(((e.clientX - rect.left) / rect.width) * W)));
+    const y = Math.max(0, Math.min(H - 1, Math.floor(((e.clientY - rect.top) / rect.height) * H)));
+    inspectPixelAt(x, y);
   };
 
   return (
@@ -376,7 +408,6 @@ export const VisionKernelLab: React.FC = () => {
         </label>
       </div>
 
-      {/* Scene & Kernel Pickers */}
       <div className="vision-toolbar">
         <div className="tab-row" role="group" aria-label="Sample Scene">
           {(
@@ -417,11 +448,17 @@ export const VisionKernelLab: React.FC = () => {
 
       <div className="vision-stage-grid">
         <figure className="canvas-figure">
-          <canvas ref={srcCanvasRef} width={W} height={H} className="vision-canvas" />
+          <canvas
+            ref={srcCanvasRef}
+            width={W}
+            height={H}
+            className="vision-canvas"
+            role="img"
+            aria-label={hasUpload ? "Uploaded input image before convolution" : `Sample ${scene} input image`}
+          />
           <figcaption>1. Raw RGB Input ({W}×{H} px)</figcaption>
         </figure>
 
-        {/* Editable 3x3 Kernel Matrix */}
         <div className="kernel-editor-box">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.55rem" }}>
             <span className="kicker">3×3 Convolution Kernel</span>
@@ -460,14 +497,29 @@ export const VisionKernelLab: React.FC = () => {
             width={W}
             height={H}
             className="vision-canvas"
+            role="img"
+            aria-label={`Filtered feature map output using ${
+              preset === "custom" ? "custom 3 by 3" : KERNEL_PRESETS[preset].label
+            } kernel`}
             onMouseMove={handleCanvasHover}
             onMouseLeave={() => setHoverInfo(null)}
           />
           <figcaption>
             2. Feature Map Output{" "}
-            {hoverInfo
-              ? `• px(${hoverInfo.x},${hoverInfo.y}) RGB(${hoverInfo.r},${hoverInfo.g},${hoverInfo.b}) → ${hoverInfo.out}`
-              : "• Hover image to inspect pixel math"}
+            {hoverInfo ? (
+              `• px(${hoverInfo.x},${hoverInfo.y}) RGB(${hoverInfo.r},${hoverInfo.g},${hoverInfo.b}) → ${hoverInfo.out}`
+            ) : (
+              <>
+                &bull; Hover image or{" "}
+                <button
+                  type="button"
+                  className="btn-link-reset"
+                  onClick={() => inspectPixelAt(Math.floor(W / 2), Math.floor(H / 2))}
+                >
+                  inspect center pixel
+                </button>
+              </>
+            )}
           </figcaption>
         </figure>
       </div>

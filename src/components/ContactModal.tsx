@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, Mail, MessageSquare, Send, X } from "lucide-react";
+import { Check, CheckCircle2, Copy, Mail, MessageSquare, Send, X } from "lucide-react";
 import { useAuth, type ContactTicket } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
@@ -18,6 +18,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
   const [topic, setTopic] = useState("Suggest an AI Study Tool");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
   const [latestTicket, setLatestTicket] = useState<ContactTicket | null>(null);
 
   useEffect(() => {
@@ -47,11 +48,11 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError("Please enter a valid email address so we can follow up.");
+      setError("Please enter a valid email address.");
       return;
     }
     if (message.trim().length < 15) {
-      setError("Please include at least 15 characters describing your request or suggestion.");
+      setError("Please include at least 15 characters describing your suggestion or note.");
       return;
     }
 
@@ -64,28 +65,47 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
 
     setLatestTicket(created);
     setMessage("");
-    pushToast(`Message logged (${created.id})`, "Saved in your Support Inbox with confirmation receipt.", "success");
+    setCopied(false);
+    pushToast(`Local draft saved (${created.id})`, "Demo form only — no external email server is attached.", "info");
   };
 
-  const mailtoHref = latestTicket
-    ? `mailto:hello@scholarstack.edu?subject=${encodeURIComponent(
-        `[${latestTicket.id}] ${latestTicket.topic}`
-      )}&body=${encodeURIComponent(
-        `From: ${latestTicket.name} (${latestTicket.email})\n\n${latestTicket.message}`
-      )}`
-    : "mailto:hello@scholarstack.edu?subject=ScholarStack%20Inquiry";
+  const formattedDraft = latestTicket
+    ? `[${latestTicket.id}] ${latestTicket.topic}\nFrom: ${latestTicket.name} (${latestTicket.email})\n\n${latestTicket.message}`
+    : "";
+
+  const handleCopyDraft = async () => {
+    if (!formattedDraft) return;
+    try {
+      await navigator.clipboard.writeText(formattedDraft);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title" onClick={onClose}>
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="contact-modal-title"
+      onClick={onClose}
+    >
       <div className="modal-sheet modal-sheet-wide" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <span className="mono-label mono-label-accent">Support &amp; Community Desk</span>
+            <span className="mono-label mono-label-accent">Local Feedback Drafts (Demo Mode)</span>
             <h2 id="contact-modal-title" style={{ margin: "0.2rem 0 0" }}>
-              Contact ScholarStack
+              Suggest a Tool or Send Feedback
             </h2>
           </div>
-          <button type="button" className="icon-close-btn" aria-label="Close contact dialog" onClick={onClose}>
+          <button
+            type="button"
+            className="icon-close-btn"
+            aria-label="Close feedback dialog"
+            onClick={onClose}
+          >
             <X size={20} aria-hidden="true" />
           </button>
         </div>
@@ -101,7 +121,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
             }}
           >
             <Mail size={14} aria-hidden="true" style={{ marginRight: "6px", verticalAlign: "-2px" }} />
-            Send Message
+            Compose Draft
           </button>
           <button
             type="button"
@@ -110,7 +130,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
             onClick={() => setTab("history")}
           >
             <MessageSquare size={14} aria-hidden="true" style={{ marginRight: "6px", verticalAlign: "-2px" }} />
-            Sent Receipts ({tickets.length})
+            Saved Local Drafts ({tickets.length})
           </button>
         </div>
 
@@ -119,21 +139,22 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
             <div className="ticket-confirmation">
               <CheckCircle2 size={36} color="var(--accent-pine)" aria-hidden="true" />
               <h3 style={{ margin: "0.6rem 0 0.25rem", fontFamily: "var(--font-serif)" }}>
-                Submission Confirmed &mdash; {latestTicket.id}
+                Saved Locally &mdash; {latestTicket.id}
               </h3>
               <p style={{ margin: "0 0 1rem", color: "var(--text-body)", fontSize: "0.94rem" }}>
-                Thanks, <strong>{latestTicket.name}</strong>. Your inquiry under <strong>{latestTicket.topic}</strong> has been logged with timestamp {latestTicket.createdAt}.
+                Because ScholarStack runs as a static GitHub Pages site with no backend mail server, this message is stored in your browser’s <strong>Saved Local Drafts</strong> tab rather than emailed automatically. Copy it below to share with your teacher or open a GitHub issue.
               </p>
               <div className="action-row" style={{ justifyContent: "center" }}>
-                <a href={mailtoHref} className="btn btn-primary btn-sm">
-                  <Mail size={15} aria-hidden="true" /> Open in Email Client
-                </a>
+                <button type="button" className="btn btn-primary btn-sm" onClick={handleCopyDraft}>
+                  {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+                  {copied ? "Copied Draft" : "Copy Formatted Note"}
+                </button>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   onClick={() => setLatestTicket(null)}
                 >
-                  Send Another Message
+                  Write Another
                 </button>
               </div>
             </div>
@@ -153,6 +174,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
                   <input
                     id="contact-name"
                     type="text"
+                    autoComplete="name"
                     placeholder="First & Last Name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -160,12 +182,12 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
                 </div>
                 <div>
                   <label htmlFor="contact-email" className="field-label">
-                    Reply Email
+                    Contact Email
                   </label>
                   <input
                     id="contact-email"
-                    type="text"
-                    inputMode="email"
+                    type="email"
+                    autoComplete="email"
                     placeholder="you@example.edu"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -198,7 +220,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
                 <textarea
                   id="contact-msg"
                   maxLength={600}
-                  placeholder="Share a tool recommendation, educator request, or question..."
+                  placeholder="Share a tool recommendation, educator note, or correction..."
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                 />
@@ -206,17 +228,17 @@ export const ContactModal: React.FC<ContactModalProps> = ({ open, onClose }) => 
 
               <div className="action-row" style={{ justifyContent: "space-between" }}>
                 <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                  Avg. response window: 1–2 school days
+                  Static demo form — saves locally (no backend server)
                 </span>
                 <button type="submit" className="btn btn-primary">
-                  <Send size={15} aria-hidden="true" /> Submit Inquiry
+                  <Send size={15} aria-hidden="true" /> Save Local Draft
                 </button>
               </div>
             </form>
           )
         ) : tickets.length === 0 ? (
           <p style={{ color: "var(--text-muted)", fontSize: "0.94rem" }}>
-            No messages submitted in this browser yet. Switch to <strong>Send Message</strong> to log a question or tool suggestion.
+            No feedback drafts saved in this browser yet.
           </p>
         ) : (
           <div style={{ display: "grid", gap: "0.85rem", maxHeight: "340px", overflowY: "auto" }}>

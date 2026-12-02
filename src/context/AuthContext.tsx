@@ -8,7 +8,7 @@ export interface UserAccount {
   email: string;
   role: UserRole;
   avatarColor: string;
-  passwordHash: string;
+  passcodeTag: string;
   createdAt: string;
 }
 
@@ -44,30 +44,30 @@ interface AuthContextValue {
   updatePrefs: (patch: Partial<AccessibilityPrefs>) => void;
 }
 
-const ACCOUNTS_KEY = "scholarstack_accounts_v1";
-const SESSION_KEY = "scholarstack_session_v1";
-const TICKETS_KEY = "scholarstack_tickets_v1";
+const ACCOUNTS_KEY = "scholarstack_accounts_v2";
+const SESSION_KEY = "scholarstack_session_v2";
+const TICKETS_KEY = "scholarstack_tickets_v2";
 const PREFS_KEY = "scholarstack_a11y_v1";
 
-const AVATAR_COLORS = ["#007370", "#1a56db", "#047857", "#9d174d", "#b45309"];
+const AVATAR_COLORS = ["#0b5d5e", "#184e9e", "#116b52", "#8c234d", "#b45309"];
 
-async function hashPassword(input: string): Promise<string> {
-  try {
-    if (window.crypto && window.crypto.subtle) {
-      const data = new TextEncoder().encode(`ss_salt_${input}`);
-      const digest = await window.crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(digest))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
-  } catch {
-    // Fallback below if Web Crypto is unavailable
+function generateUniqueId(prefix: string): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return `${prefix}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
   }
+  return `${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.random()
+    .toString(36)
+    .slice(2, 6)
+    .toUpperCase()}`;
+}
+
+/** Lightweight local-only check tag (NOT cryptographic account security) */
+function localPasscodeTag(input: string): string {
   let hash = 5381;
   for (let i = 0; i < input.length; i++) {
     hash = (hash * 33) ^ input.charCodeAt(i);
   }
-  return `fb_${(hash >>> 0).toString(16)}`;
+  return `loc_${(hash >>> 0).toString(16)}`;
 }
 
 function readJson<T>(key: string, fallback: T): T {
@@ -83,7 +83,7 @@ function writeJson<T>(key: string, value: T): void {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Ignore storage quota / private mode failures
+    // Ignore storage failures in private browsing
   }
 }
 
@@ -126,21 +126,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return { ok: false, error: "Enter a valid email address." };
     }
-    if (password.length < 6) {
-      return { ok: false, error: "Password must be at least 6 characters." };
+    if (password.length < 4) {
+      return { ok: false, error: "Local passcode must be at least 4 characters." };
     }
     if (accounts.some((a) => a.email === cleanEmail)) {
-      return { ok: false, error: "An account with this email already exists on this browser." };
+      return { ok: false, error: "A local profile with this email already exists on this browser." };
     }
 
-    const passwordHash = await hashPassword(password);
     const newAccount: UserAccount = {
-      id: `usr_${Date.now()}`,
+      id: generateUniqueId("USR"),
       name: cleanName,
       email: cleanEmail,
       role,
       avatarColor: AVATAR_COLORS[accounts.length % AVATAR_COLORS.length],
-      passwordHash,
+      passcodeTag: localPasscodeTag(password),
       createdAt: new Date().toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
@@ -160,11 +159,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const cleanEmail = email.trim().toLowerCase();
     const found = accounts.find((a) => a.email === cleanEmail);
     if (!found) {
-      return { ok: false, error: "No local account found for that email. Try creating one or Demo Login." };
+      return { ok: false, error: "No local profile found for that email on this browser." };
     }
-    const candidateHash = await hashPassword(password);
-    if (candidateHash !== found.passwordHash) {
-      return { ok: false, error: "Incorrect password. Please try again." };
+    if (localPasscodeTag(password) !== found.passcodeTag) {
+      return { ok: false, error: "Incorrect passcode for this local profile." };
     }
     setSessionId(found.id);
     writeJson(SESSION_KEY, found.id);
@@ -172,17 +170,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signInDemo = () => {
-    const demoEmail = "alex.chen@student.demo";
+    const demoEmail = "alex.chen@demo.local";
     let demo = accounts.find((a) => a.email === demoEmail);
     let nextAccounts = accounts;
     if (!demo) {
       demo = {
-        id: "usr_demo_student",
+        id: "USR-DEMO-STUDENT",
         name: "Alex Chen",
         email: demoEmail,
         role: "Student",
-        avatarColor: "#007370",
-        passwordHash: "demo_account",
+        avatarColor: "#0b5d5e",
+        passcodeTag: "demo_profile",
         createdAt: "Nov 30, 2026"
       };
       nextAccounts = [...accounts, demo];
@@ -199,10 +197,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const submitTicket: AuthContextValue["submitTicket"] = (payload) => {
-    const num = Math.floor(1000 + Math.random() * 9000);
     const created: ContactTicket = {
       ...payload,
-      id: `SS-2026-${num}`,
+      id: generateUniqueId("DRAFT"),
       createdAt: new Date().toLocaleString("en-US", {
         month: "short",
         day: "numeric",

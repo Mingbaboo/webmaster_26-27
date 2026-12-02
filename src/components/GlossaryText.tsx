@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useId, useMemo, useState } from "react";
 
 interface GlossaryEntry {
   term: string;
@@ -92,6 +92,7 @@ const TERM_REGEX = new RegExp(
 
 const GlossChip: React.FC<{ matched: string; entry: GlossaryEntry }> = ({ matched, entry }) => {
   const [open, setOpen] = useState(false);
+  const tipId = useId();
 
   return (
     <span
@@ -103,6 +104,7 @@ const GlossChip: React.FC<{ matched: string; entry: GlossaryEntry }> = ({ matche
         type="button"
         className="gloss-trigger"
         aria-expanded={open}
+        aria-describedby={open ? tipId : undefined}
         onClick={() => setOpen((v) => !v)}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
@@ -110,7 +112,7 @@ const GlossChip: React.FC<{ matched: string; entry: GlossaryEntry }> = ({ matche
         {matched}
       </button>
       {open && (
-        <span className="gloss-popover" role="tooltip">
+        <span id={tipId} className="gloss-popover" role="tooltip">
           <strong>{entry.term}</strong>
           <span>{entry.definition}</span>
           <em>{entry.tip}</em>
@@ -124,7 +126,6 @@ interface GlossaryTextProps {
   text: string;
 }
 
-/** Annotates the first occurrence of each AI glossary term inside any reading paragraph */
 export const GlossaryText: React.FC<GlossaryTextProps> = ({ text }) => {
   const segments = useMemo(() => {
     const seen = new Set<string>();

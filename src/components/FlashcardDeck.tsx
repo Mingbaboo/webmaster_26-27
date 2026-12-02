@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Check, ChevronLeft, ChevronRight, RotateCw, Shuffle } from "lucide-react";
 import { useProgress } from "../context/ProgressContext";
 import { useToast } from "../context/ToastContext";
@@ -120,22 +120,20 @@ export const FlashcardDeck: React.FC = () => {
     setFlipped(false);
   };
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (e.key === "ArrowRight") nextCard();
-      if (e.key === "ArrowLeft") prevCard();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [cards.length]);
-
   return (
-    <section className="flashcard-section" aria-labelledby="flashcard-heading">
+    <section
+      className="flashcard-section"
+      aria-labelledby="flashcard-heading"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") nextCard();
+        if (e.key === "ArrowLeft") prevCard();
+      }}
+    >
       <div className="editorial-section-head">
         <div>
-          <span className="kicker">Active Recall Drill &bull; {knownIds.length} of {cards.length} Mastered</span>
+          <span className="kicker">
+            Active Recall Drill &bull; {knownIds.length} of {cards.length} Mastered
+          </span>
           <h2 id="flashcard-heading">2-Minute AI Vocabulary Flashcards</h2>
         </div>
         <button type="button" className="btn btn-secondary btn-sm" onClick={handleShuffle}>
@@ -147,19 +145,9 @@ export const FlashcardDeck: React.FC = () => {
         <div
           className={`fc-scene ${flipped ? "is-flipped" : ""}`}
           onClick={() => setFlipped((f) => !f)}
-          role="button"
-          tabIndex={0}
-          aria-pressed={flipped}
-          aria-label={`Flashcard ${index + 1} of ${cards.length}: ${card.term}. Press Enter or click to flip.`}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              setFlipped((f) => !f);
-            }
-          }}
         >
-          <div className="fc-card-3d">
-            <div className="fc-face fc-front">
+          <div className="fc-card-3d" aria-live="polite">
+            <div className="fc-face fc-front" aria-hidden={flipped}>
               <div className="fc-top-row">
                 <span className="tag tag-theme">{card.module}</span>
                 <span className="fc-counter">
@@ -168,11 +156,11 @@ export const FlashcardDeck: React.FC = () => {
               </div>
               <div className="fc-term">{card.term}</div>
               <div className="fc-hint">
-                <RotateCw size={14} aria-hidden="true" /> Click card or press Space to reveal definition
+                <RotateCw size={14} aria-hidden="true" /> Click card or press Flip to reveal definition
               </div>
             </div>
 
-            <div className="fc-face fc-back">
+            <div className="fc-face fc-back" aria-hidden={!flipped}>
               <div className="fc-top-row">
                 <span className="tag tag-green">{card.term}</span>
                 <span className="fc-counter">Definition</span>
@@ -191,7 +179,12 @@ export const FlashcardDeck: React.FC = () => {
               <button type="button" className="btn btn-secondary btn-sm" onClick={prevCard} aria-label="Previous flashcard">
                 <ChevronLeft size={16} aria-hidden="true" /> Prev
               </button>
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setFlipped((f) => !f)}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                aria-pressed={flipped}
+                onClick={() => setFlipped((f) => !f)}
+              >
                 <RotateCw size={14} aria-hidden="true" /> Flip
               </button>
               <button type="button" className="btn btn-secondary btn-sm" onClick={nextCard} aria-label="Next flashcard">

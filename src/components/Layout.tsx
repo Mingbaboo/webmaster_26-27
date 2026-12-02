@@ -34,7 +34,6 @@ export const Layout: React.FC<LayoutProps> = ({ currentPage, children }) => {
   const [contactOpen, setContactOpen] = useState<boolean>(false);
   const [paletteOpen, setPaletteOpen] = useState<boolean>(false);
   const [a11yOpen, setA11yOpen] = useState<boolean>(false);
-  const [newsletterEmail, setNewsletterEmail] = useState<string>("");
 
   const completedCount = state.completedModules.length;
 
@@ -63,20 +62,6 @@ export const Layout: React.FC<LayoutProps> = ({ currentPage, children }) => {
     window.addEventListener("keydown", onGlobalKey);
     return () => window.removeEventListener("keydown", onGlobalKey);
   }, []);
-
-  const handleNewsletter = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newsletterEmail.trim())) {
-      pushToast("Invalid email", "Enter a valid email address to subscribe to study updates.", "warn");
-      return;
-    }
-    pushToast(
-      "Subscribed to ScholarStack Digest",
-      `Monthly AI literacy guides queued for ${newsletterEmail.trim()}.`,
-      "success"
-    );
-    setNewsletterEmail("");
-  };
 
   return (
     <div className="app-shell" data-theme={currentPage}>
@@ -200,7 +185,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPage, children }) => {
               ) : (
                 <>
                   <User size={15} aria-hidden="true" />
-                  <span>Sign In</span>
+                  <span>Profile</span>
                 </>
               )}
             </button>
@@ -232,15 +217,15 @@ export const Layout: React.FC<LayoutProps> = ({ currentPage, children }) => {
                 ScholarStack
               </strong>
             </div>
-            <p style={{ margin: "0 0 1rem", maxWidth: "34ch", lineHeight: 1.55 }}>
-              An open, local-first AI literacy portal built for high school students and educators. Zero paywalls, zero ad trackers, full interactive math.
+            <p style={{ margin: "0 0 1rem", maxWidth: "36ch", lineHeight: 1.55 }}>
+              An open high school AI literacy field guide. Progress, profiles, and lab state stay in your browser with no paywalls, ads, or analytics scripts.
             </p>
             <button
               type="button"
               className="btn btn-primary btn-sm"
               onClick={() => setContactOpen(true)}
             >
-              <Mail size={14} aria-hidden="true" /> Contact &amp; Suggest a Tool
+              <Mail size={14} aria-hidden="true" /> Feedback &amp; Tool Suggestions
             </button>
           </div>
 
@@ -251,32 +236,16 @@ export const Layout: React.FC<LayoutProps> = ({ currentPage, children }) => {
               <li><a href="./tools.html">Module 2: Prompting &amp; Tools</a></li>
               <li><a href="./ethics.html">Module 3: Ethics &amp; Citations</a></li>
               <li><a href="./profile.html">Progress &amp; Study Certificate</a></li>
-              <li><a href="./references.html">References &amp; Accessibility</a></li>
+              <li><a href="./references.html">References &amp; Standards</a></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="footer-heading">Stay Updated</h3>
-            <p style={{ margin: "0 0 0.75rem", fontSize: "0.86rem" }}>
-              Get curated study workflow guides and newly audited student tools once a month.
+            <h3 className="footer-heading">Data &amp; External Media</h3>
+            <p style={{ margin: "0 0 0.75rem", fontSize: "0.86rem", lineHeight: 1.55 }}>
+              ScholarStack collects no student data and runs no backend server. Typography loads via Google Fonts, and optional lectures stream from YouTube&rsquo;s privacy-enhanced domain (<code>youtube-nocookie.com</code>) when played.
             </p>
-            <form onSubmit={handleNewsletter} className="newsletter-form">
-              <label htmlFor="footer-email" className="skip-link">
-                Email address for digest
-              </label>
-              <input
-                id="footer-email"
-                type="text"
-                inputMode="email"
-                placeholder="you@school.edu"
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-              />
-              <button type="submit" className="btn btn-primary btn-sm">
-                Subscribe
-              </button>
-            </form>
-            <div style={{ marginTop: "0.85rem", fontSize: "0.78rem", opacity: 0.8 }}>
+            <div style={{ fontSize: "0.78rem", opacity: 0.85 }}>
               Shortcut: Press <strong>⌘K</strong> (or <strong>Ctrl+K</strong>) to search anywhere.
             </div>
           </div>
@@ -284,7 +253,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPage, children }) => {
 
         <div className="footer-bottom">
           <span>ScholarStack &bull; High School AI Literacy Portal</span>
-          <span>WCAG 2.2 AA Focused &bull; Client-Side Storage &bull; Zero External Tracking</span>
+          <span>Local-First Progress &bull; Static GitHub Pages &bull; No Ads or Analytics</span>
         </div>
       </footer>
 
@@ -297,7 +266,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPage, children }) => {
         onOpenContact={() => setContactOpen(true)}
         onLoadDemo={() => {
           loadJudgeDemo();
-          pushToast("Demo progress loaded", "Level 3 (270 XP) & 4 medals unlocked.", "xp");
+          pushToast("Demo progress loaded", "Level 3 (270 XP) & 4 medals unlocked for active profile.", "xp");
         }}
       />
     </div>

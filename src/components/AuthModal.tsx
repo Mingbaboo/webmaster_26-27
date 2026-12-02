@@ -1,22 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Eye, EyeOff, Lock, LogOut, User, X } from "lucide-react";
+import { Eye, EyeOff, LogOut, User, X } from "lucide-react";
 import { useAuth, type UserRole } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
 interface AuthModalProps {
   open: boolean;
   onClose: () => void;
-}
-
-function getPasswordStrength(pw: string): { label: string; score: number } {
-  if (!pw) return { label: "", score: 0 };
-  let score = 0;
-  if (pw.length >= 6) score += 1;
-  if (pw.length >= 10) score += 1;
-  if (/[A-Z]/.test(pw) && /[0-9]/.test(pw)) score += 1;
-  if (/[^A-Za-z0-9]/.test(pw)) score += 1;
-  const labels = ["Weak", "Fair", "Good", "Strong", "Very Strong"];
-  return { label: labels[score], score };
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose }) => {
@@ -43,8 +32,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose }) => {
 
   if (!open) return null;
 
-  const strength = getPasswordStrength(password);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -56,13 +43,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose }) => {
           : await signIn(email, password);
 
       if (!res.ok) {
-        setError(res.error ?? "Authentication error.");
+        setError(res.error ?? "Could not switch local profile.");
         return;
       }
 
       pushToast(
-        mode === "signup" ? "Account created" : "Signed in",
-        "Your profile, study preferences, and printable certificate are now personalized.",
+        mode === "signup" ? "Local profile created" : "Profile loaded",
+        "Your progress and certificate are now scoped to this profile.",
         "success"
       );
       setPassword("");
@@ -74,24 +61,34 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose }) => {
 
   const handleDemo = () => {
     signInDemo();
-    pushToast("Signed in as Alex Chen (Demo Student)", "Full account features enabled locally.", "success");
+    pushToast("Switched to Alex Chen (Demo Profile)", "Isolated demo progress active.", "success");
     onClose();
   };
 
   const handleLogout = () => {
     signOut();
-    pushToast("Signed out", "Switched back to anonymous guest session.", "info");
+    pushToast("Switched to Guest Mode", "Previous profile progress stays saved separately.", "info");
     onClose();
   };
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" onClick={onClose}>
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      onClick={onClose}
+    >
       <div className="modal-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <span className="mono-label mono-label-accent">Optional Student Profile</span>
+            <span className="mono-label mono-label-accent">Local Browser Profile</span>
             <h2 id="auth-modal-title" style={{ margin: "0.2rem 0 0" }}>
-              {user ? "Your ScholarStack Account" : mode === "signin" ? "Sign In to ScholarStack" : "Create a Local Account"}
+              {user
+                ? "Active Local Profile"
+                : mode === "signin"
+                ? "Switch Local Profile"
+                : "Create Local Profile"}
             </h2>
           </div>
           <button type="button" className="icon-close-btn" aria-label="Close modal" onClick={onClose}>
@@ -115,17 +112,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose }) => {
                 <span style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>{user.email}</span>
                 <div style={{ marginTop: "0.4rem", display: "flex", gap: "0.5rem" }}>
                   <span className="tag tag-theme">{user.role}</span>
-                  <span className="tag">Joined {user.createdAt}</span>
+                  <span className="tag">Created {user.createdAt}</span>
                 </div>
               </div>
             </div>
 
             <p style={{ fontSize: "0.92rem", color: "var(--text-body)" }}>
-              Your name automatically appears on your printable AI Literacy Certificate on the{" "}
+              Your XP, labs, and saved tools are isolated to this profile on this browser, and your name appears on the printable certificate in{" "}
               <a href="./profile.html" style={{ color: "var(--theme-accent)", fontWeight: 600 }}>
                 My Progress
-              </a>{" "}
-              page. Credentials are hashed with SHA-256 and stored privately in your browser only.
+              </a>
+              .
             </p>
 
             <div className="action-row" style={{ marginTop: "1.25rem" }}>
@@ -133,7 +130,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose }) => {
                 <User size={15} aria-hidden="true" /> Open Progress Dossier
               </a>
               <button type="button" className="btn btn-danger-outline btn-sm" onClick={handleLogout}>
-                <LogOut size={15} aria-hidden="true" /> Sign Out
+                <LogOut size={15} aria-hidden="true" /> Switch to Guest
               </button>
             </div>
           </div>
@@ -150,7 +147,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose }) => {
                   setError("");
                 }}
               >
-                Sign In
+                Open Existing
               </button>
               <button
                 type="button"
@@ -162,7 +159,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose }) => {
                   setError("");
                 }}
               >
-                Create Account
+                New Profile
               </button>
             </div>
 
@@ -176,11 +173,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose }) => {
               {mode === "signup" && (
                 <div>
                   <label htmlFor="auth-name" className="field-label">
-                    Display Name (for your Study Certificate)
+                    Display Name (shown on Study Certificate)
                   </label>
                   <input
                     id="auth-name"
                     type="text"
+                    autoComplete="name"
                     placeholder="e.g., Jordan Rivera"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -191,12 +189,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose }) => {
 
               <div>
                 <label htmlFor="auth-email" className="field-label">
-                  Email Address
+                  Profile Email
                 </label>
                 <input
                   id="auth-email"
-                  type="text"
-                  inputMode="email"
+                  type="email"
+                  autoComplete="email"
                   placeholder="student@example.edu"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -206,13 +204,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose }) => {
 
               <div>
                 <label htmlFor="auth-password" className="field-label">
-                  Password
+                  Local Passcode (do not reuse a real password)
                 </label>
                 <div className="password-wrap">
                   <input
                     id="auth-password"
                     type={showPw ? "text" : "password"}
-                    placeholder="At least 6 characters"
+                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                    placeholder="4+ characters for this browser only"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
@@ -220,27 +219,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose }) => {
                   <button
                     type="button"
                     className="pw-toggle"
-                    aria-label={showPw ? "Hide password" : "Show password"}
+                    aria-label={showPw ? "Hide passcode" : "Show passcode"}
                     onClick={() => setShowPw((v) => !v)}
                   >
                     {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
-                {mode === "signup" && password.length > 0 && (
-                  <div style={{ marginTop: "0.45rem" }}>
-                    <div className="strength-bars">
-                      {[1, 2, 3, 4].map((lvl) => (
-                        <span
-                          key={lvl}
-                          className={`strength-bar ${strength.score >= lvl ? `lvl-${strength.score}` : ""}`}
-                        />
-                      ))}
-                    </div>
-                    <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                      Strength: <strong>{strength.label}</strong>
-                    </span>
-                  </div>
-                )}
               </div>
 
               {mode === "signup" && (
@@ -261,12 +245,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose }) => {
               )}
 
               <button type="submit" className="btn btn-primary" disabled={busy}>
-                <Lock size={15} aria-hidden="true" />
-                {busy
-                  ? "Verifying..."
-                  : mode === "signin"
-                  ? "Sign In"
-                  : "Create Local Account"}
+                <User size={15} aria-hidden="true" />
+                {busy ? "Loading..." : mode === "signin" ? "Load Profile" : "Save Local Profile"}
               </button>
             </form>
 
@@ -280,11 +260,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose }) => {
               style={{ width: "100%" }}
               onClick={handleDemo}
             >
-              One-Click Demo Student Login (Alex Chen)
+              One-Click Demo Profile (Alex Chen)
             </button>
 
-            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: "0.9rem 0 0", textAlign: "center" }}>
-              Accounts are 100% optional—every module, lab, and quiz stays open without signing in. Passwords are SHA-256 hashed locally; no external server collects your data.
+            <p
+              style={{
+                fontSize: "0.8rem",
+                color: "var(--text-muted)",
+                margin: "0.9rem 0 0",
+                textAlign: "center"
+              }}
+            >
+              These are local-only browser profiles (not encrypted server accounts) used to keep progress separate on shared computers. Never reuse a real password here.
             </p>
           </div>
         )}

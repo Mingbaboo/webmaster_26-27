@@ -1,196 +1,240 @@
-import React, { createContext, useContext, useEffect, useReducer } from "react";
-import type {
-  BadgeId,
-  GradeTrack,
-  ModuleId,
-  ProgressState,
-  SubjectTrack
-} from "../types/schema";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { useAuth } from "./AuthContext";
+import type { BadgeId, GradeTrack, ModuleId, SubjectTrack } from "../types/schema";
 
-const STORAGE_KEY = "scholarstack_ts_state_v2";
+/** Canonical list of the 11 interactive browser labs (kept separate from inline micro-checks) */
+export const CORE_LAB_IDS = [
+  "hero-tokenizer",
+  "flashcard-drill",
+  "neural-sandbox",
+  "embedding-compass",
+  "vision-kernel-lab",
+  "attention-lab",
+  "temperature-lab",
+  "prompt-upgrader",
+  "hallucination-spotter",
+  "bias-dataset-lab",
+  "ethics-lab"
+] as const;
 
-const INITIAL_STATE: ProgressState = {
-  version: 2,
-  xp: 0,
-  completedModules: [],
-  completedLabs: [],
-  badges: [],
-  savedToolIds: [],
+export interface ProgressState {
+  xp: number;
+  completedModules: ModuleId[];
+  completedLabs: string[];
+  badges: BadgeId[];
+  savedToolIds: string[];
+  activeDates: string[]; // Local YYYY-MM-DD dates when real activity occurred
   track: {
-    grade: "all",
-    subject: "general"
-  },
-  storageAvailable: true
-};
-
-type Action =
-  | { type: "HYDRATE"; payload: ProgressState }
-  | { type: "COMPLETE_MODULE"; moduleId: ModuleId; badgeId: BadgeId; xp: number }
-  | { type: "COMPLETE_LAB"; labId: string; badgeId: BadgeId; xp: number }
-  | { type: "TOGGLE_SAVED_TOOL"; toolId: string }
-  | { type: "SET_TRACK"; grade: GradeTrack; subject: SubjectTrack }
-  | { type: "LOAD_JUDGE_DEMO" }
-  | { type: "RESET" };
-
-function safeReadStorage(): ProgressState {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return INITIAL_STATE;
-    const parsed = JSON.parse(raw) as Partial<ProgressState>;
-    return {
-      ...INITIAL_STATE,
-      ...parsed,
-      track: {
-        ...INITIAL_STATE.track,
-        ...(parsed.track ?? {})
-      },
-      storageAvailable: true
-    };
-  } catch {
-    return { ...INITIAL_STATE, storageAvailable: false };
-  }
+    grade: GradeTrack;
+    subject: SubjectTrack;
+  };
+  storageAvailable: boolean;
 }
 
-function safeWriteStorage(state: ProgressState): boolean {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function progressReducer(state: ProgressState, action: Action): ProgressState {
-  switch (action.type) {
-    case "HYDRATE":
-      return action.payload;
-
-    case "COMPLETE_MODULE": {
-      const alreadyDone = state.completedModules.includes(action.moduleId);
-      const nextModules = alreadyDone
-        ? state.completedModules
-        : [...state.completedModules, action.moduleId];
-      const nextBadges = state.badges.includes(action.badgeId)
-        ? state.badges
-        : [...state.badges, action.badgeId];
-
-      return {
-        ...state,
-        xp: alreadyDone ? state.xp : state.xp + action.xp,
-        completedModules: nextModules,
-        badges: nextBadges
-      };
-    }
-
-    case "COMPLETE_LAB": {
-      const alreadyDone = state.completedLabs.includes(action.labId);
-      const nextLabs = alreadyDone
-        ? state.completedLabs
-        : [...state.completedLabs, action.labId];
-      const nextBadges = state.badges.includes(action.badgeId)
-        ? state.badges
-        : [...state.badges, action.badgeId];
-
-      return {
-        ...state,
-        xp: alreadyDone ? state.xp : state.xp + action.xp,
-        completedLabs: nextLabs,
-        badges: nextBadges
-      };
-    }
-
-    case "TOGGLE_SAVED_TOOL": {
-      const exists = state.savedToolIds.includes(action.toolId);
-      return {
-        ...state,
-        savedToolIds: exists
-          ? state.savedToolIds.filter((id) => id !== action.toolId)
-          : [...state.savedToolIds, action.toolId]
-      };
-    }
-
-    case "SET_TRACK":
-      return {
-        ...state,
-        track: { grade: action.grade, subject: action.subject }
-      };
-
-    case "LOAD_JUDGE_DEMO":
-      return {
-        version: 2,
-        xp: 270,
-        completedModules: ["concepts", "tools"],
-        completedLabs: ["temperature-lab", "prompt-upgrader"],
-        badges: ["foundations", "practitioner", "sandbox-scientist", "prompt-engineer"],
-        savedToolIds: ["notebooklm", "wolfram-alpha", "tensorflow-playground"],
-        track: { grade: "11-12", subject: "stem" },
-        storageAvailable: state.storageAvailable
-      };
-
-    case "RESET":
-      return { ...INITIAL_STATE, storageAvailable: state.storageAvailable };
-
-    default:
-      return state;
-  }
+interface ScopedProgress {
+  scope: string;
+  data: ProgressState;
 }
 
 interface ProgressContextValue {
   state: ProgressState;
   level: number;
   levelProgressPct: number;
-  completeModule: (moduleId: ModuleId, badgeId: BadgeId, xp?: number) => boolean;
-  completeLab: (labId: string, badgeId: BadgeId, xp?: number) => boolean;
+  completedCoreLabsCount: number;
+  totalCoreLabsCount: number;
+  completeModule: (moduleId: ModuleId, badgeId: BadgeId, xpReward: number) => boolean;
+  completeLab: (labId: string, badgeId: BadgeId, xpReward: number) => boolean;
   toggleSavedTool: (toolId: string) => void;
   setTrack: (grade: GradeTrack, subject: SubjectTrack) => void;
   loadJudgeDemo: () => void;
   resetProgress: () => void;
 }
 
+const STORAGE_PREFIX = "scholarstack_progress_v2_";
+
+export function toLocalIsoDate(d: Date = new Date()): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function checkStorageAvailable(): boolean {
+  try {
+    const k = "__ss_test__";
+    window.localStorage.setItem(k, "1");
+    window.localStorage.removeItem(k);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function createEmptyState(storageAvailable: boolean): ProgressState {
+  return {
+    xp: 0,
+    completedModules: [],
+    completedLabs: [],
+    badges: [],
+    savedToolIds: [],
+    activeDates: [],
+    track: { grade: "all", subject: "general" },
+    storageAvailable
+  };
+}
+
+function loadForScope(scope: string): ProgressState {
+  const available = checkStorageAvailable();
+  const empty = createEmptyState(available);
+  if (!available) return empty;
+  try {
+    const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${scope}`);
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw) as Partial<ProgressState>;
+    return {
+      ...empty,
+      ...parsed,
+      completedModules: Array.isArray(parsed.completedModules) ? parsed.completedModules : [],
+      completedLabs: Array.isArray(parsed.completedLabs) ? parsed.completedLabs : [],
+      badges: Array.isArray(parsed.badges) ? parsed.badges : [],
+      savedToolIds: Array.isArray(parsed.savedToolIds) ? parsed.savedToolIds : [],
+      activeDates: Array.isArray(parsed.activeDates) ? parsed.activeDates : [],
+      track: parsed.track ?? empty.track,
+      storageAvailable: true
+    };
+  } catch {
+    return empty;
+  }
+}
+
+function recordToday(dates: string[]): string[] {
+  const today = toLocalIsoDate();
+  return dates.includes(today) ? dates : [...dates, today];
+}
+
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
 export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, dispatch] = useReducer(progressReducer, INITIAL_STATE, () => safeReadStorage());
+  const { user } = useAuth();
+  const activeScope = user?.id ?? "guest";
 
+  const [scoped, setScoped] = useState<ScopedProgress>(() => ({
+    scope: activeScope,
+    data: loadForScope(activeScope)
+  }));
+
+  // Reload isolated state whenever user switches profile or signs out
   useEffect(() => {
-    safeWriteStorage(state);
-  }, [state]);
+    setScoped({
+      scope: activeScope,
+      data: loadForScope(activeScope)
+    });
+  }, [activeScope]);
 
+  // Persist strictly to the state's own scope (prevents cross-user bleed)
   useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) {
-        dispatch({ type: "HYDRATE", payload: safeReadStorage() });
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+    if (!scoped.data.storageAvailable) return;
+    try {
+      window.localStorage.setItem(
+        `${STORAGE_PREFIX}${scoped.scope}`,
+        JSON.stringify(scoped.data)
+      );
+    } catch {
+      // Ignore quota failures
+    }
+  }, [scoped]);
 
-  const level = Math.floor(state.xp / 100) + 1;
-  const levelProgressPct = state.xp % 100;
+  const state = scoped.data;
 
-  const completeModule = (moduleId: ModuleId, badgeId: BadgeId, xp = 100): boolean => {
-    const isFirstTime = !state.completedModules.includes(moduleId);
-    dispatch({ type: "COMPLETE_MODULE", moduleId, badgeId, xp });
-    return isFirstTime;
+  const updateState = (updater: (prev: ProgressState) => ProgressState) => {
+    setScoped((prev) => ({
+      scope: prev.scope,
+      data: updater(prev.data)
+    }));
   };
 
-  const completeLab = (labId: string, badgeId: BadgeId, xp = 35): boolean => {
-    const isFirstTime = !state.completedLabs.includes(labId);
-    dispatch({ type: "COMPLETE_LAB", labId, badgeId, xp });
-    return isFirstTime;
+  const completeModule = (moduleId: ModuleId, badgeId: BadgeId, xpReward: number): boolean => {
+    const alreadyDone = state.completedModules.includes(moduleId);
+    updateState((prev) => {
+      if (prev.completedModules.includes(moduleId)) {
+        return { ...prev, activeDates: recordToday(prev.activeDates) };
+      }
+      return {
+        ...prev,
+        xp: prev.xp + xpReward,
+        completedModules: [...prev.completedModules, moduleId],
+        badges: prev.badges.includes(badgeId) ? prev.badges : [...prev.badges, badgeId],
+        activeDates: recordToday(prev.activeDates)
+      };
+    });
+    return !alreadyDone;
+  };
+
+  const completeLab = (labId: string, badgeId: BadgeId, xpReward: number): boolean => {
+    const alreadyDone = state.completedLabs.includes(labId);
+    updateState((prev) => {
+      if (prev.completedLabs.includes(labId)) {
+        return { ...prev, activeDates: recordToday(prev.activeDates) };
+      }
+      return {
+        ...prev,
+        xp: prev.xp + xpReward,
+        completedLabs: [...prev.completedLabs, labId],
+        badges: prev.badges.includes(badgeId) ? prev.badges : [...prev.badges, badgeId],
+        activeDates: recordToday(prev.activeDates)
+      };
+    });
+    return !alreadyDone;
   };
 
   const toggleSavedTool = (toolId: string) => {
-    dispatch({ type: "TOGGLE_SAVED_TOOL", toolId });
+    updateState((prev) => {
+      const exists = prev.savedToolIds.includes(toolId);
+      return {
+        ...prev,
+        savedToolIds: exists
+          ? prev.savedToolIds.filter((id) => id !== toolId)
+          : [...prev.savedToolIds, toolId],
+        activeDates: recordToday(prev.activeDates)
+      };
+    });
   };
 
   const setTrack = (grade: GradeTrack, subject: SubjectTrack) => {
-    dispatch({ type: "SET_TRACK", grade, subject });
+    updateState((prev) => ({ ...prev, track: { grade, subject } }));
   };
 
-  const loadJudgeDemo = () => dispatch({ type: "LOAD_JUDGE_DEMO" });
-  const resetProgress = () => dispatch({ type: "RESET" });
+  const loadJudgeDemo = () => {
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+    const twoDaysAgo = new Date(today);
+    twoDaysAgo.setDate(today.getDate() - 2);
+
+    updateState((prev) => ({
+      ...prev,
+      xp: 270,
+      completedModules: ["concepts", "tools"],
+      completedLabs: ["hero-tokenizer", "neural-sandbox", "temperature-lab", "prompt-upgrader"],
+      badges: ["foundations", "practitioner", "sandbox-scientist", "prompt-engineer"],
+      savedToolIds: ["desmos", "notebooklm", "khanmigo"],
+      activeDates: [
+        toLocalIsoDate(twoDaysAgo),
+        toLocalIsoDate(yesterday),
+        toLocalIsoDate(today)
+      ]
+    }));
+  };
+
+  const resetProgress = () => {
+    updateState((prev) => createEmptyState(prev.storageAvailable));
+  };
+
+  const level = Math.floor(state.xp / 100) + 1;
+  const levelProgressPct = state.xp % 100;
+  const completedCoreLabsCount = state.completedLabs.filter((id) =>
+    (CORE_LAB_IDS as readonly string[]).includes(id)
+  ).length;
 
   return (
     <ProgressContext.Provider
@@ -198,6 +242,8 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         state,
         level,
         levelProgressPct,
+        completedCoreLabsCount,
+        totalCoreLabsCount: CORE_LAB_IDS.length,
         completeModule,
         completeLab,
         toggleSavedTool,

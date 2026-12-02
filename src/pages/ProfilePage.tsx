@@ -3,7 +3,7 @@ import { Flame, Printer, RotateCcw } from "lucide-react";
 import { BADGE_CATALOG, TOOL_DIRECTORY } from "../data/curriculum";
 import { BadgeMedal } from "../components/ConceptIllustration";
 import { AnimatedNumber, Reveal } from "../components/Reveal";
-import { useProgress } from "../context/ProgressContext";
+import { toLocalIsoDate, useProgress } from "../context/ProgressContext";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
@@ -19,14 +19,20 @@ const ProgressRing: React.FC<{ value: number; max: number; label: string }> = ({
 
   return (
     <div style={{ textAlign: "center" }}>
-      <svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label={`${label}: ${value} of ${max}`}>
+      <svg
+        width="112"
+        height="112"
+        viewBox="0 0 112 112"
+        role="img"
+        aria-label={`${label}: ${value} of ${max}`}
+      >
         <circle cx="56" cy="56" r={radius} fill="none" stroke="#D7E6E4" strokeWidth="8" />
         <circle
           cx="56"
           cy="56"
           r={radius}
           fill="none"
-          stroke="#007370"
+          stroke="#0b5d5e"
           strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -65,7 +71,15 @@ const ProgressRing: React.FC<{ value: number; max: number; label: string }> = ({
 };
 
 export const ProfilePage: React.FC = () => {
-  const { state, level, levelProgressPct, loadJudgeDemo, resetProgress } = useProgress();
+  const {
+    state,
+    level,
+    levelProgressPct,
+    completedCoreLabsCount,
+    totalCoreLabsCount,
+    loadJudgeDemo,
+    resetProgress
+  } = useProgress();
   const { user } = useAuth();
   const { pushToast } = useToast();
 
@@ -78,6 +92,16 @@ export const ProfilePage: React.FC = () => {
     year: "numeric"
   });
 
+  const last7Days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    const iso = toLocalIsoDate(d);
+    const label =
+      i === 6 ? "Today" : d.toLocaleDateString("en-US", { weekday: "short" }).slice(0, 1);
+    return { iso, label, active: state.activeDates.includes(iso) };
+  });
+  const activeDaysCount = last7Days.filter((d) => d.active).length;
+
   const handlePrint = () => {
     window.print();
   };
@@ -85,7 +109,9 @@ export const ProfilePage: React.FC = () => {
   return (
     <>
       <header className="page-header no-print">
-        <span className="mono-label mono-label-accent">Student Record &bull; Local Browser Storage</span>
+        <span className="mono-label mono-label-accent">
+          Student Record &bull; {user ? `${user.name} (${user.role})` : "Guest Browser Session"}
+        </span>
         <h1>Progress Dossier &amp; Earned Medals</h1>
         <p className="page-lead">
           Track module mastery, interactive lab milestones, saved study tools, and export a printable AI Literacy Certificate.
@@ -104,7 +130,11 @@ export const ProfilePage: React.FC = () => {
           >
             <ProgressRing value={state.completedModules.length} max={3} label="Modules" />
             <ProgressRing value={state.badges.length} max={badges.length} label="Medals" />
-            <ProgressRing value={state.completedLabs.length} max={5} label="Labs Explored" />
+            <ProgressRing
+              value={completedCoreLabsCount}
+              max={totalCoreLabsCount}
+              label="Labs Explored"
+            />
 
             <div>
               <span className="mono-label">Current Standing</span>
@@ -148,30 +178,31 @@ export const ProfilePage: React.FC = () => {
             </div>
           </div>
 
-          {/* 7-Day Activity Strip */}
           <div className="streak-strip">
             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
               <Flame size={18} color="var(--accent-ochre)" aria-hidden="true" />
-              <strong>Active Study Momentum:</strong>
+              <strong>7-Day Study Activity:</strong>
               <span style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
-                {state.xp > 0 ? "Session active today" : "Complete any lab or quiz to start your streak"}
+                {activeDaysCount > 0
+                  ? `${activeDaysCount} active ${activeDaysCount === 1 ? "day" : "days"} in the last 7 days`
+                  : "Complete any lab or quiz to log today"}
               </span>
             </div>
-            <div className="streak-days" aria-label="7 day study tracker">
-              {["M", "T", "W", "T", "F", "S", "Today"].map((d, i) => {
-                const active = i === 6 ? state.xp > 0 : state.xp >= 200 && i >= 4;
-                return (
-                  <span key={`${d}-${i}`} className={`streak-day ${active ? "active" : ""}`}>
-                    {d}
-                  </span>
-                );
-              })}
+            <div className="streak-days" aria-label="Last 7 calendar days activity">
+              {last7Days.map((d) => (
+                <span
+                  key={d.iso}
+                  className={`streak-day ${d.active ? "active" : ""}`}
+                  title={d.iso}
+                >
+                  {d.label}
+                </span>
+              ))}
             </div>
           </div>
         </section>
       </Reveal>
 
-      {/* Printable Certificate Card (visible on screen & formatted cleanly for PDF Print) */}
       <Reveal delayMs={50}>
         <section className="certificate-sheet" aria-labelledby="cert-heading">
           <div className="cert-border">
@@ -185,7 +216,9 @@ export const ProfilePage: React.FC = () => {
             <div className="cert-stats">
               <div>
                 <span className="mono-label">Standing</span>
-                <strong>Level {level} ({state.xp} XP)</strong>
+                <strong>
+                  Level {level} ({state.xp} XP)
+                </strong>
               </div>
               <div>
                 <span className="mono-label">Modules Mastered</span>
@@ -193,7 +226,9 @@ export const ProfilePage: React.FC = () => {
               </div>
               <div>
                 <span className="mono-label">Medals Earned</span>
-                <strong>{state.badges.length} of {badges.length}</strong>
+                <strong>
+                  {state.badges.length} of {badges.length}
+                </strong>
               </div>
               <div>
                 <span className="mono-label">Issued</span>
@@ -217,7 +252,14 @@ export const ProfilePage: React.FC = () => {
           return (
             <article key={badge.id} className="flat-card" style={{ opacity: unlocked ? 1 : 0.72 }}>
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: "0.75rem"
+                  }}
+                >
                   <BadgeMedal badgeId={badge.id} unlocked={unlocked} />
                   <div style={{ textAlign: "right" }}>
                     <span className={`tag ${unlocked ? "tag-green" : ""}`}>
@@ -246,7 +288,8 @@ export const ProfilePage: React.FC = () => {
         {savedTools.length === 0 ? (
           <div className="flat-card">
             <p style={{ margin: 0 }}>
-              No tools saved yet. Bookmark resources inside <a href="./tools.html">Module 2: Tools &amp; Prompts</a> to assemble your study stack.
+              No tools saved yet. Bookmark resources inside{" "}
+              <a href="./tools.html">Module 2: Tools &amp; Prompts</a> to assemble your study stack.
             </p>
           </div>
         ) : (
