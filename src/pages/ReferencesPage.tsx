@@ -4,19 +4,13 @@ import { FRAMEWORK_MAPPINGS, MLA_SOURCES } from "../data/curriculum";
 import { VIDEO_LESSONS } from "../data/mediaAndLabs";
 
 export const ReferencesPage: React.FC = () => {
-  const allSources = [
-    ...MLA_SOURCES,
-    {
-      id: VIDEO_LESSONS.transformers.id,
-      citation: VIDEO_LESSONS.transformers.mlaCitation,
-      url: VIDEO_LESSONS.transformers.watchUrl
-    },
-    {
-      id: VIDEO_LESSONS.bias.id,
-      citation: VIDEO_LESSONS.bias.mlaCitation,
-      url: VIDEO_LESSONS.bias.watchUrl
-    }
-  ];
+  const videoSources = Object.values(VIDEO_LESSONS).map((v) => ({
+    id: v.id,
+    citation: v.mlaCitation,
+    url: v.watchUrl
+  }));
+
+  const allSources = [...MLA_SOURCES, ...videoSources];
 
   return (
     <>
@@ -24,7 +18,7 @@ export const ReferencesPage: React.FC = () => {
         <span className="mono-label mono-label-accent">Documentation &amp; Bibliography</span>
         <h1>References, Architecture &amp; Standards</h1>
         <p className="page-lead">
-          Design rationale, client-side engineering stack, WCAG 2.2 AA accessibility compliance, curriculum framework alignment, and MLA 9th edition works cited.
+          Design system rationale, client-side engineering stack, WCAG 2.2 AA accessibility compliance, curriculum framework alignment, and MLA 9th edition works cited.
         </p>
       </header>
 
@@ -32,12 +26,12 @@ export const ReferencesPage: React.FC = () => {
         <article className="flat-card">
           <div>
             <span className="mono-label mono-label-accent">Design &amp; Engineering</span>
-            <h2>Multi-Theme Architecture &amp; Stack</h2>
+            <h2>Editorial Architecture &amp; Interactive Stack</h2>
             <p>
-              ScholarStack is built from scratch as a multi-page <strong>React 18 + TypeScript</strong> application bundled with <strong>Vite</strong>. Each learning module carries a distinct, WCAG-verified subject palette—<strong>Ocean Teal</strong> (Overview), <strong>Royal Cobalt</strong> (Module 01 Mechanics), <strong>Emerald Jade</strong> (Module 02 Workflows), and <strong>Berry Plum</strong> (Module 03 Ethics)—paired with <strong>Fraunces</strong> headings, <strong>Plus Jakarta Sans</strong> body copy, and custom inline SVG diagrams.
+              ScholarStack is built from scratch as a multi-page <strong>React 18 + TypeScript</strong> web application bundled with <strong>Vite</strong>. Each learning module carries a distinct, WCAG-verified subject palette—<strong>Lagoon Teal</strong> (Overview), <strong>Cobalt</strong> (Module 01 Mechanics), <strong>Emerald</strong> (Module 02 Workflows), and <strong>Plum</strong> (Module 03 Ethics)—grounded on warm coastal parchment with custom SVG diagrams, HTML5 <code>&lt;canvas&gt;</code> computer vision processing, and interactive vector geometry.
             </p>
             <p style={{ marginBottom: 0 }}>
-              <strong>Open-Source Dependencies:</strong> React (MIT), Vite (MIT), TypeScript (Apache-2.0), and Lucide React (ISC). Curated videos use privacy-enhanced click-to-load embeds paired with offline study summaries.
+              <strong>Open-Source Dependencies:</strong> React (MIT), Vite (MIT), TypeScript (Apache-2.0), and Lucide React (ISC). All 5 curated video lectures use privacy-enhanced click-to-load embeds paired with offline takeaways.
             </p>
           </div>
         </article>
@@ -47,10 +41,10 @@ export const ReferencesPage: React.FC = () => {
             <span className="mono-label mono-label-accent">Inclusive Standards</span>
             <h2>WCAG 2.2 AA Accessibility</h2>
             <p>
-              Every route includes semantic HTML5 landmarks, a keyboard-first skip link, high-contrast focus outlines, ARIA live status announcements for interactive labs and quizzes, and <code>prefers-reduced-motion</code> fallbacks for UI transitions and mastery stamp animations.
+              Every route includes semantic HTML5 landmarks, a keyboard-first skip link, live display controls (112% text scaling, high-contrast borders, and reduced-motion override), ARIA live regions across all labs and quizzes, and focus-accessible inline glossary definitions.
             </p>
             <p style={{ marginBottom: 0 }}>
-              Color never communicates meaning alone: every policy tier, attention weight, quiz result, and achievement medal pairs color with explicit text labels and numeric metrics. Layouts reflow cleanly down to 320px viewports at 200% zoom.
+              Color never communicates meaning alone: every policy tier, cosine similarity bar, attention weight, and mastery medal pairs color with explicit text labels and numeric metrics. Layouts reflow cleanly down to 320px viewports.
             </p>
           </div>
         </article>
